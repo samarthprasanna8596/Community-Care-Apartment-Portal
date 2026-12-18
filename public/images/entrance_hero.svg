@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1A120E"/>
+      <stop offset="35%" stop-color="#342017"/>
+      <stop offset="70%" stop-color="#643B2B"/>
+      <stop offset="90%" stop-color="#C58557"/>
+      <stop offset="100%" stop-color="#EED6C4"/>
+    </linearGradient>
+
+    <linearGradient id="towerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#231711"/>
+      <stop offset="50%" stop-color="#3B261D"/>
+      <stop offset="100%" stop-color="#231711"/>
+    </linearGradient>
+
+    <linearGradient id="goldArch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B2"/>
+      <stop offset="30%" stop-color="#D4AF37"/>
+      <stop offset="70%" stop-color="#AA7C11"/>
+      <stop offset="100%" stop-color="#5B4006"/>
+    </linearGradient>
+
+    <linearGradient id="roadGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B2625"/>
+      <stop offset="100%" stop-color="#141111"/>
+    </linearGradient>
+
+    <linearGradient id="lawnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E3822"/>
+      <stop offset="50%" stop-color="#2D5434"/>
+      <stop offset="100%" stop-color="#1E3822"/>
+    </linearGradient>
+
+    <linearGradient id="gatePillar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A2419"/>
+      <stop offset="50%" stop-color="#553526"/>
+      <stop offset="100%" stop-color="#24140D"/>
+    </linearGradient>
+
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF5D1" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#E8BE50" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#E8BE50" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Twilight Sky -->
+  <rect width="1200" height="640" fill="url(#skyGrad)"/>
+
+  <!-- Stars / evening lights in sky -->
+  <circle cx="150" cy="80" r="1.5" fill="#FFF" opacity="0.8"/>
+  <circle cx="280" cy="50" r="1.2" fill="#FFF" opacity="0.6"/>
+  <circle cx="450" cy="95" r="1.8" fill="#FFF" opacity="0.9"/>
+  <circle cx="780" cy="60" r="1.4" fill="#FFF" opacity="0.7"/>
+  <circle cx="1020" cy="110" r="1.6" fill="#FFF" opacity="0.8"/>
+  <circle cx="920" cy="40" r="1.5" fill="#FFF" opacity="0.7"/>
+
+  <!-- Distant Apartment Towers (Shivaganga Silverline Complex) -->
+  <!-- Tower A (Left) -->
+  <rect x="120" y="140" width="180" height="360" fill="url(#towerGrad)" rx="4"/>
+  <rect x="135" y="130" width="150" height="15" fill="#4B3226"/>
+  <line x1="210" y1="90" x2="210" y2="130" stroke="#AA7C11" stroke-width="3"/>
+  <!-- Windows with evening lights -->
+  <g fill="#FDE68A" opacity="0.75">
+    <rect x="140" y="160" width="18" height="24" rx="2"/><rect x="170" y="160" width="18" height="24" rx="2"/><rect x="220" y="160" width="18" height="24" rx="2"/><rect x="250" y="160" width="18" height="24" rx="2"/>
+    <rect x="140" y="200" width="18" height="24" rx="2"/><rect x="170" y="200" width="18" height="24" rx="2"/><rect x="220" y="200" width="18" height="24" rx="2"/><rect x="250" y="200" width="18" height="24" rx="2"/>
+    <rect x="140" y="240" width="18" height="24" rx="2"/><rect x="170" y="240" width="18" height="24" rx="2"/><rect x="220" y="240" width="18" height="24" rx="2"/><rect x="250" y="240" width="18" height="24" rx="2"/>
+    <rect x="140" y="280" width="18" height="24" rx="2"/><rect x="170" y="280" width="18" height="24" rx="2"/><rect x="220" y="280" width="18" height="24" rx="2"/><rect x="250" y="280" width="18" height="24" rx="2"/>
+    <rect x="140" y="320" width="18" height="24" rx="2"/><rect x="170" y="320" width="18" height="24" rx="2"/><rect x="220" y="320" width="18" height="24" rx="2"/><rect x="250" y="320" width="18" height="24" rx="2"/>
+  </g>
+
+  <!-- Tower B (Center Rear) -->
+  <rect x="360" y="110" width="220" height="390" fill="#2E1C14" rx="4"/>
+  <rect x="380" y="95" width="180" height="18" fill="#5A3A2B"/>
+  <g fill="#FEF08A" opacity="0.8">
+    <rect x="380" y="130" width="20" height="24" rx="2"/><rect x="420" y="130" width="20" height="24" rx="2"/><rect x="460" y="130" width="20" height="24" rx="2"/><rect x="500" y="130" width="20" height="24" rx="2"/><rect x="540" y="130" width="20" height="24" rx="2"/>
+    <rect x="380" y="170" width="20" height="24" rx="2"/><rect x="420" y="170" width="20" height="24" rx="2"/><rect x="460" y="170" width="20" height="24" rx="2"/><rect x="500" y="170" width="20" height="24" rx="2"/><rect x="540" y="170" width="20" height="24" rx="2"/>
+    <rect x="380" y="210" width="20" height="24" rx="2"/><rect x="420" y="210" width="20" height="24" rx="2"/><rect x="460" y="210" width="20" height="24" rx="2"/><rect x="500" y="210" width="20" height="24" rx="2"/><rect x="540" y="210" width="20" height="24" rx="2"/>
+    <rect x="380" y="250" width="20" height="24" rx="2"/><rect x="420" y="250" width="20" height="24" rx="2"/><rect x="460" y="250" width="20" height="24" rx="2"/><rect x="500" y="250" width="20" height="24" rx="2"/><rect x="540" y="250" width="20" height="24" rx="2"/>
+  </g>
+
+  <!-- Tower C & D (Right) -->
+  <rect x="640" y="125" width="210" height="375" fill="url(#towerGrad)" rx="4"/>
+  <rect x="660" y="110" width="170" height="18" fill="#4B3226"/>
+  <g fill="#FDE68A" opacity="0.75">
+    <rect x="660" y="145" width="20" height="24" rx="2"/><rect x="700" y="145" width="20" height="24" rx="2"/><rect x="750" y="145" width="20" height="24" rx="2"/><rect x="790" y="145" width="20" height="24" rx="2"/>
+    <rect x="660" y="185" width="20" height="24" rx="2"/><rect x="700" y="185" width="20" height="24" rx="2"/><rect x="750" y="185" width="20" height="24" rx="2"/><rect x="790" y="185" width="20" height="24" rx="2"/>
+    <rect x="660" y="225" width="20" height="24" rx="2"/><rect x="700" y="225" width="20" height="24" rx="2"/><rect x="750" y="225" width="20" height="24" rx="2"/><rect x="790" y="225" width="20" height="24" rx="2"/>
+    <rect x="660" y="265" width="20" height="24" rx="2"/><rect x="700" y="265" width="20" height="24" rx="2"/><rect x="750" y="265" width="20" height="24" rx="2"/><rect x="790" y="265" width="20" height="24" rx="2"/>
+  </g>
+
+  <!-- Tower D Far Right -->
+  <rect x="910" y="150" width="180" height="350" fill="#231711" rx="4"/>
+  <g fill="#FEF08A" opacity="0.7">
+    <rect x="930" y="180" width="18" height="22" rx="2"/><rect x="965" y="180" width="18" height="22" rx="2"/><rect x="1015" y="180" width="18" height="22" rx="2"/><rect x="1050" y="180" width="18" height="22" rx="2"/>
+    <rect x="930" y="220" width="18" height="22" rx="2"/><rect x="965" y="220" width="18" height="22" rx="2"/><rect x="1015" y="220" width="18" height="22" rx="2"/><rect x="1050" y="220" width="18" height="22" rx="2"/>
+    <rect x="930" y="260" width="18" height="22" rx="2"/><rect x="965" y="260" width="18" height="22" rx="2"/><rect x="1015" y="260" width="18" height="22" rx="2"/><rect x="1050" y="260" width="18" height="22" rx="2"/>
+  </g>
+
+  <!-- Tree silhouettes and landscaping behind gates -->
+  <ellipse cx="60" cy="460" rx="45" ry="70" fill="#142618"/>
+  <ellipse cx="100" cy="470" rx="35" ry="60" fill="#1B3220"/>
+  <ellipse cx="1120" cy="460" rx="50" ry="80" fill="#142618"/>
+  <ellipse cx="1160" cy="470" rx="40" ry="60" fill="#1B3220"/>
+
+  <!-- Main Ground and Driveway -->
+  <!-- Lawns left and right -->
+  <polygon points="0,500 1200,500 1200,640 0,640" fill="url(#lawnGrad)"/>
+  <!-- Grand Driveway -->
+  <polygon points="350,500 850,500 1020,640 180,640" fill="url(#roadGrad)"/>
+  <!-- Driveway pavers / subtle gold boundary lines -->
+  <line x1="350" y1="500" x2="180" y2="640" stroke="#D4AF37" stroke-width="2.5" opacity="0.6"/>
+  <line x1="850" y1="500" x2="1020" y2="640" stroke="#D4AF37" stroke-width="2.5" opacity="0.6"/>
+  <line x1="600" y1="505" x2="600" y2="640" stroke="#AA7C11" stroke-width="1.5" stroke-dasharray="15,10" opacity="0.4"/>
+
+  <!-- ================= GRAND ENTRANCE ARCHWAY & GATE ================= -->
+  <!-- Left Pillar -->
+  <rect x="230" y="290" width="90" height="220" fill="url(#gatePillar)" stroke="#170C07" stroke-width="2"/>
+  <rect x="220" y="275" width="110" height="18" fill="#5A3A2B" stroke="#D4AF37" stroke-width="1.5"/>
+  <rect x="225" y="500" width="100" height="15" fill="#24140D"/>
+  <!-- Left Pillar decorative grooves -->
+  <line x1="255" y1="310" x2="255" y2="480" stroke="#AA7C11" stroke-width="1.5"/>
+  <line x1="295" y1="310" x2="295" y2="480" stroke="#AA7C11" stroke-width="1.5"/>
+
+  <!-- Right Pillar -->
+  <rect x="880" y="290" width="90" height="220" fill="url(#gatePillar)" stroke="#170C07" stroke-width="2"/>
+  <rect x="870" y="275" width="110" height="18" fill="#5A3A2B" stroke="#D4AF37" stroke-width="1.5"/>
+  <rect x="875" y="500" width="100" height="15" fill="#24140D"/>
+  <!-- Right Pillar decorative grooves -->
+  <line x1="905" y1="310" x2="905" y2="480" stroke="#AA7C11" stroke-width="1.5"/>
+  <line x1="945" y1="310" x2="945" y2="480" stroke="#AA7C11" stroke-width="1.5"/>
+
+  <!-- Grand Overhead Arch Beam (Dark Brown & Solid Bronze) -->
+  <rect x="220" y="240" width="760" height="42" fill="url(#gatePillar)" rx="4" stroke="#D4AF37" stroke-width="2"/>
+  <!-- Top Gold Crown Profile -->
+  <polygon points="210,240 240,225 960,225 990,240" fill="url(#goldArch)"/>
+
+  <!-- Security Gatehouse (Right of main gate) -->
+  <rect x="975" y="380" width="140" height="125" fill="#3D271D" stroke="#AA7C11" stroke-width="2" rx="4"/>
+  <rect x="965" y="370" width="160" height="12" fill="#5A3A2B"/>
+  <rect x="995" y="405" width="60" height="45" fill="#FEF08A" opacity="0.85" rx="3" stroke="#24140D" stroke-width="2"/>
+  <rect x="1070" y="415" width="35" height="90" fill="#24140D" rx="2"/>
+  <circle cx="1078" cy="460" r="3" fill="#D4AF37"/>
+  <!-- Security Sign on Gatehouse -->
+  <rect x="995" y="385" width="75" height="15" fill="#1A0E08" rx="2"/>
+  <text x="1032" y="396" font-family="'Inter', sans-serif" font-size="8" font-weight="700" fill="#D4AF37" text-anchor="middle" letter-spacing="1">SECURITY GATE 1</text>
+
+  <!-- Automatic Boom Barrier -->
+  <rect x="840" y="450" width="14" height="55" fill="#2C1810" stroke="#D4AF37"/>
+  <line x1="847" y1="465" x2="630" y2="475" stroke="#E53E3E" stroke-width="6"/>
+  <line x1="847" y1="465" x2="630" y2="475" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="25,25"/>
+
+  <!-- Entrance Gate Lights (Warm Glowing Lanterns on Pillars) -->
+  <circle cx="275" cy="260" r="28" fill="url(#lampGlow)"/>
+  <polygon points="265,275 275,250 285,275" fill="#D4AF37"/>
+  <circle cx="275" cy="260" r="6" fill="#FFFBEB" filter="url(#softGlow)"/>
+
+  <circle cx="925" cy="260" r="28" fill="url(#lampGlow)"/>
+  <polygon points="915,275 925,250 935,275" fill="#D4AF37"/>
+  <circle cx="925" cy="260" r="6" fill="#FFFBEB" filter="url(#softGlow)"/>
+
+  <!-- ================= GOLD METALLIC ARCHWAY SIGNAGE ================= -->
+  <!-- Main Nameplate Plaque -->
+  <rect x="310" y="246" width="580" height="30" fill="#1C100B" rx="3" stroke="url(#goldArch)" stroke-width="1"/>
+  
+  <text x="600" y="267" font-family="'Plus Jakarta Sans', 'Outfit', 'Inter', sans-serif" font-size="18" font-weight="900" fill="url(#goldArch)" text-anchor="middle" letter-spacing="3.5" filter="url(#softGlow)">
+    SHIVAGANGA SILVERLINE APARTMENTS
+  </text>
+
+  <!-- Subtitle Location Plaque on Left Pillar -->
+  <g transform="translate(240, 340)">
+    <rect x="0" y="0" width="70" height="90" fill="#1E110A" rx="4" stroke="#AA7C11" stroke-width="1"/>
+    <text x="35" y="20" font-family="'Inter', sans-serif" font-size="8" font-weight="800" fill="#D4AF37" text-anchor="middle">BANGALORE</text>
+    <line x1="10" y1="28" x2="60" y2="28" stroke="#AA7C11" stroke-width="0.8"/>
+    <text x="35" y="42" font-family="'Inter', sans-serif" font-size="6.5" font-weight="600" fill="#EADBC8" text-anchor="middle">OPPOSITE</text>
+    <text x="35" y="54" font-family="'Inter', sans-serif" font-size="7" font-weight="800" fill="#D4AF37" text-anchor="middle">KSIT COLLEGE</text>
+    <text x="35" y="68" font-family="'Inter', sans-serif" font-size="6.5" font-weight="600" fill="#EADBC8" text-anchor="middle">RAGHUVANAHALLI</text>
+    <text x="35" y="80" font-family="'Inter', sans-serif" font-size="7" font-weight="700" fill="#D4AF37" text-anchor="middle">560062</text>
+  </g>
+
+  <!-- Ornate Wrought Iron Gates (Open for welcoming perspective) -->
+  <!-- Left Gate Wing -->
+  <g stroke="#D4AF37" stroke-width="1.5" opacity="0.75">
+    <line x1="320" y1="330" x2="420" y2="350"/>
+    <line x1="320" y1="410" x2="420" y2="430"/>
+    <line x1="320" y1="480" x2="420" y2="495"/>
+    <line x1="340" y1="334" x2="340" y2="483"/>
+    <line x1="370" y1="340" x2="370" y2="488"/>
+    <line x1="400" y1="346" x2="400" y2="492"/>
+  </g>
+  <!-- Right Gate Wing -->
+  <g stroke="#D4AF37" stroke-width="1.5" opacity="0.75">
+    <line x1="880" y1="330" x2="780" y2="350"/>
+    <line x1="880" y1="410" x2="780" y2="430"/>
+    <line x1="880" y1="480" x2="780" y2="495"/>
+    <line x1="860" y1="334" x2="860" y2="483"/>
+    <line x1="830" y1="340" x2="830" y2="488"/>
+    <line x1="800" y1="346" x2="800" y2="492"/>
+  </g>
+
+  <!-- Landscaped Royal Palm Trees at Entrance -->
+  <g transform="translate(180, 360)">
+    <!-- Palm Trunk -->
+    <path d="M 20 140 Q 25 70 15 0" stroke="#503525" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <!-- Fronds -->
+    <path d="M 15 0 Q -25 -20 -60 10" stroke="#22542B" stroke-width="3" fill="none"/>
+    <path d="M 15 0 Q -10 -40 -30 -60" stroke="#2D6A37" stroke-width="3" fill="none"/>
+    <path d="M 15 0 Q 30 -50 45 -60" stroke="#2D6A37" stroke-width="3" fill="none"/>
+    <path d="M 15 0 Q 60 -20 85 15" stroke="#22542B" stroke-width="3" fill="none"/>
+    <path d="M 15 0 Q 0 -60 0 -80" stroke="#388145" stroke-width="3.5" fill="none"/>
+  </g>
+
+  <g transform="translate(1010, 340) scale(-1, 1)">
+    <!-- Palm Trunk -->
+    <path d="M 20 160 Q 25 80 15 0" stroke="#503525" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <!-- Fronds -->
+    <path d="M 15 0 Q -25 -20 -60 10" stroke="#22542B" stroke-width="3" fill="none"/>
+    <path d="M 15 0 Q -10 -40 -30 -60" stroke="#2D6A37" stroke-width="3" fill="none"/>
+    <path d="M 15 0 Q 30 -50 45 -60" stroke="#2D6A37" stroke-width="3" fill="none"/>
+    <path d="M 15 0 Q 60 -20 85 15" stroke="#22542B" stroke-width="3" fill="none"/>
+    <path d="M 15 0 Q 0 -60 0 -80" stroke="#388145" stroke-width="3.5" fill="none"/>
+  </g>
+
+  <!-- Luxury Water Fountain at Center Island -->
+  <ellipse cx="600" cy="510" rx="35" ry="10" fill="#244C5C" stroke="#D4AF37" stroke-width="1.5"/>
+  <ellipse cx="600" cy="508" rx="25" ry="6" fill="#4AA3C7"/>
+  <!-- Water jet spray -->
+  <path d="M 600 508 Q 590 480 585 470" stroke="#C2EDFC" stroke-width="2" fill="none" opacity="0.8"/>
+  <path d="M 600 508 Q 600 465 600 455" stroke="#FFFFFF" stroke-width="2.5" fill="none" opacity="0.9"/>
+  <path d="M 600 508 Q 610 480 615 470" stroke="#C2EDFC" stroke-width="2" fill="none" opacity="0.8"/>
+
+  <!-- Warm foreground driveway lights -->
+  <circle cx="340" cy="525" r="5" fill="#FFEAA7"/>
+  <circle cx="860" cy="525" r="5" fill="#FFEAA7"/>
+  <circle cx="280" cy="580" r="7" fill="#FFEAA7"/>
+  <circle cx="920" cy="580" r="7" fill="#FFEAA7"/>
+
+  <!-- Elegant Bottom Gradient Overlay -->
+  <rect x="0" y="560" width="1200" height="80" fill="url(#skyGrad)" opacity="0.4"/>
+</svg>
+

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Official Community Care and Apartment Management Portal for Shivaganga Silverline Apartments, Raghuvanahalli, Bengaluru – 560062." />
+  <meta name="theme-color" content="#2C1810" />
+  <title>Shivaganga Silverline Apartments – Community Care &amp; Apartment Management System</title>
+
+  <!-- Favicon Monogram -->
+  <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              brown: '#2C1810',
+              brownLight: '#3D2419',
+              brownDark: '#1F100A',
+              gold: '#D4AF37',
+              goldLight: '#FCE08B',
+              goldDark: '#AA7C11',
+              peach: '#FDF8F5',
+              peachCard: '#FAF2EC'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css" />
+
+  <!-- React 18, ReactDOM 18 & Babel Standalone -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-[#FDF8F5] text-gray-800 antialiased selection:bg-[#D4AF37] selection:text-[#2C1810]">
+  
+  <!-- Root Container for React App -->
+  <div id="root"></div>
+
+  <!-- Application Scripts -->
+  <script src="/js/api.js"></script>
+  
+  <!-- Components -->
+  <script type="text/babel" src="/js/components/Navbar.jsx"></script>
+  <script type="text/babel" src="/js/components/Hero.jsx"></script>
+  <script type="text/babel" src="/js/components/AboutSection.jsx"></script>
+  <script type="text/babel" src="/js/components/ServicesSection.jsx"></script>
+  <script type="text/babel" src="/js/components/StatsSection.jsx"></script>
+  <script type="text/babel" src="/js/components/ResolutionProcess.jsx"></script>
+  <script type="text/babel" src="/js/components/FacilitiesSection.jsx"></script>
+  <script type="text/babel" src="/js/components/EmergencyDirectory.jsx"></script>
+  <script type="text/babel" src="/js/components/FAQSection.jsx"></script>
+  <script type="text/babel" src="/js/components/Footer.jsx"></script>
+  <script type="text/babel" src="/js/components/ResidentAuthModals.jsx"></script>
+  <script type="text/babel" src="/js/components/ManagerLoginModal.jsx"></script>
+  
+  <!-- Pages -->
+  <script type="text/babel" src="/js/pages/ResidentDashboard.jsx"></script>
+  <script type="text/babel" src="/js/pages/ManagerDashboard.jsx"></script>
+  
+  <!-- Main Entry Router -->
+  <script type="text/babel" src="/js/app.jsx"></script>
+</body>
+</html>
+

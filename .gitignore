@@ -1,0 +1,21 @@
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Build & cache artifacts
+dist/
+build/
+out/
+.next/
+*.egg-info/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database & Uploads (uncomment if not tracked)
+# *.db
