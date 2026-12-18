@@ -15,7 +15,7 @@ async def get_residents(request: Request):
     conn = get_db()
     cursor = conn.cursor()
 
-    query = "SELECT id, name, email, phone, role, block, flat_number, is_verified, is_active, created_at FROM users WHERE role = 'resident'"
+    query = "SELECT id, name, email, phone, role, block, flat_number, house_no, approval_status, auth_provider, is_verified, is_active, created_at FROM users WHERE role = 'resident' AND COALESCE(approval_status, 'approved') = 'approved'"
     args = []
     if block:
         query += " AND block = ?"

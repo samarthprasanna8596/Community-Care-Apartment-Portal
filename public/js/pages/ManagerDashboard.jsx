@@ -5,6 +5,8 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
   const [complaints, setComplaints] = React.useState([]);
   const [staff, setStaff] = React.useState([]);
   const [residents, setResidents] = React.useState([]);
+  const [residentRequests, setResidentRequests] = React.useState([]);
+  const [processingReqId, setProcessingReqId] = React.useState(null);
   const [notices, setNotices] = React.useState([]);
   const [invoices, setInvoices] = React.useState([]);
   const [expenses, setExpenses] = React.useState([]);
@@ -94,11 +96,12 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
   const fetchAllAdminData = async () => {
     try {
       setLoading(true);
-      const [st, comp, stf, res, not, inv, exp, vis, aud, notif] = await Promise.all([
+      const [st, comp, stf, res, reqs, not, inv, exp, vis, aud, notif] = await Promise.all([
         API.stats.get(),
         API.complaints.list(),
         API.staff.list(),
         API.residents.list(),
+        API.auth.getResidentRequests().catch(() => ({ requests: [] })),
         API.notices.list(),
         API.maintenance.getInvoices(),
         API.maintenance.getExpenses(),
@@ -110,6 +113,7 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
       setComplaints(comp.complaints || []);
       setStaff(stf.staff || []);
       setResidents(res.residents || []);
+      setResidentRequests(reqs.requests || []);
       setNotices(not.notices || []);
       setInvoices(inv.invoices || []);
       setExpenses(exp.expenses || []);
@@ -341,6 +345,35 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
     }
   };
 
+  // Approve / Reject Resident Access Requests
+  const handleApproveRequest = async (resId) => {
+    setProcessingReqId(resId);
+    try {
+      const res = await API.auth.approveResidentRequest(resId);
+      setResidentRequests(prev => prev.filter(r => r.id !== resId));
+      showToast(res.message || 'Resident approved!');
+      fetchAllAdminData();
+    } catch (err) {
+      alert("Approval failed: " + err.message);
+    } finally {
+      setProcessingReqId(null);
+    }
+  };
+
+  const handleRejectRequest = async (resId) => {
+    setProcessingReqId(resId);
+    try {
+      const res = await API.auth.rejectResidentRequest(resId);
+      setResidentRequests(prev => prev.filter(r => r.id !== resId));
+      showToast(res.message || 'Resident request declined.');
+      fetchAllAdminData();
+    } catch (err) {
+      alert("Rejection failed: " + err.message);
+    } finally {
+      setProcessingReqId(null);
+    }
+  };
+
   // Filter complaints
   const filteredComplaints = complaints.filter(c => {
     const matchesSearch = !searchId ||
@@ -460,6 +493,7 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
             { id: 'complaints', label: 'Complaint Command', icon: '🛠️', count: complaints.filter(c => c.status !== 'Closed').length },
             { id: 'analytics', label: 'Operational Charts', icon: '📈' },
             { id: 'staff', label: 'Staff Management', icon: '👨‍🔧', count: staff.length },
+            { id: 'requests', label: 'Resident Access Requests', icon: '🔐', count: residentRequests.length },
             { id: 'residents', label: 'Resident Directory', icon: '👥', count: residents.length },
             { id: 'notices', label: 'Notice Publisher', icon: '📢' },
             { id: 'finances', label: 'Maintenance & Ledger', icon: '💳' }
@@ -828,6 +862,86 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
           </div>
         )}
 
+        {/* ================= 4A. RESIDENT ACCESS REQUESTS TAB ================= */}
+        {activeTab === 'requests' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h3 className="font-black text-xl text-[#2C1810]">
+                  Resident Access Requests
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Approve or reject new residents requesting portal access. Approved residents can create their own password and sign in.
+                </p>
+              </div>
+              <button
+                onClick={fetchAllAdminData}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#FAF2EC] text-[#2C1810] border border-[#D4AF37]/40 hover:bg-[#D4AF37] hover:text-white transition"
+              >
+                🔄 Refresh Requests
+              </button>
+            </div>
+
+            {residentRequests.length === 0 ? (
+              <div className="p-12 rounded-3xl bg-white border border-[#E8DFD8] text-center space-y-3 shadow-sm">
+                <span className="text-4xl">✅</span>
+                <h4 className="font-bold text-base text-gray-700">No pending access requests</h4>
+                <p className="text-xs text-gray-500">
+                  When a new resident signs up via Email or Google, their request will appear here for approval.
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-3xl bg-white border border-[#E8DFD8] overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[#FAF2EC] text-[#2C1810] font-bold uppercase text-[10px]">
+                      <tr>
+                        <th className="py-3 px-4">Resident Name</th>
+                        <th className="py-3 px-4">House No</th>
+                        <th className="py-3 px-4">Email</th>
+                        <th className="py-3 px-4">Phone</th>
+                        <th className="py-3 px-4">Signup Method</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {residentRequests.map(req => (
+                        <tr key={req.id} className="hover:bg-gray-50">
+                          <td className="py-3 px-4 font-bold text-gray-900">{req.name}</td>
+                          <td className="py-3 px-4 font-bold text-[#D4AF37]">{req.house_no || req.flat_number || 'Not provided'}</td>
+                          <td className="py-3 px-4 text-gray-600">{req.email}</td>
+                          <td className="py-3 px-4 text-gray-600">{req.phone || 'Not provided'}</td>
+                          <td className="py-3 px-4">
+                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${req.auth_provider === 'google' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}`}>
+                              {req.auth_provider === 'google' ? 'Google' : 'Email'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right space-x-2">
+                            <button
+                              disabled={processingReqId === req.id}
+                              onClick={() => handleApproveRequest(req.id)}
+                              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition cursor-pointer"
+                            >
+                              ✓ Approve
+                            </button>
+                            <button
+                              disabled={processingReqId === req.id}
+                              onClick={() => handleRejectRequest(req.id)}
+                              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 disabled:opacity-50 transition cursor-pointer"
+                            >
+                              ✕ Reject
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ================= 4. RESIDENTS DIRECTORY TAB ================= */}
         {activeTab === 'residents' && (
           <div className="space-y-6">
@@ -858,7 +972,7 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
                     {residents.map(r => (
                       <tr key={r.id} className="hover:bg-gray-50">
                         <td className="py-3 px-4 font-bold text-gray-900">{r.name}</td>
-                        <td className="py-3 px-4 font-bold text-[#D4AF37]">{r.block} • {r.flat_number}</td>
+                        <td className="py-3 px-4 font-bold text-[#D4AF37]">{[r.block, r.house_no || r.flat_number].filter(Boolean).join(' • ') || '—'}</td>
                         <td className="py-3 px-4 text-gray-600">{r.email}</td>
                         <td className="py-3 px-4 text-gray-600">{r.phone}</td>
                         <td className="py-3 px-4">

@@ -21,17 +21,16 @@ def init_db():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         email TEXT UNIQUE NOT NULL,
-        phone TEXT NOT NULL,
-        password_hash TEXT NOT NULL,
+        phone TEXT DEFAULT '',
+        password_hash TEXT,
         role TEXT NOT NULL DEFAULT 'resident',
         block TEXT,
         flat_number TEXT,
         house_no TEXT,
+        approval_status TEXT NOT NULL DEFAULT 'pending',
+        auth_provider TEXT NOT NULL DEFAULT 'email',
         is_verified INTEGER DEFAULT 1,
         is_active INTEGER DEFAULT 1,
-        otp_code TEXT,
-        otp_expires_at TEXT,
-        otp_attempts INTEGER DEFAULT 0,
         avatar_url TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
@@ -248,22 +247,76 @@ def init_db():
 
     # Safe schema migration for existing users table
     cursor.execute("PRAGMA table_info(users)")
-    existing_cols = {row[1] for row in cursor.fetchall()}
-    required_user_columns = [
-        ("name", "TEXT NOT NULL DEFAULT ''"),
-        ("house_no", "TEXT"),
-        ("email", "TEXT"),
-        ("phone", "TEXT NOT NULL DEFAULT ''"),
-        ("password_hash", "TEXT NOT NULL DEFAULT ''"),
-        ("otp_code", "TEXT"),
-        ("otp_expires_at", "TEXT"),
-        ("otp_attempts", "INTEGER DEFAULT 0"),
-        ("is_verified", "INTEGER DEFAULT 1"),
-    ]
-    for col_name, col_def in required_user_columns:
-        if col_name not in existing_cols:
-            cursor.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
-            print(f"Migrated users table: added column '{col_name}'.")
+    col_info = cursor.fetchall()
+    existing_cols = {row[1]: row for row in col_info}
+
+    # If password_hash or phone still has NOT NULL constraint, rebuild users table safely
+    pwd_col = existing_cols.get("password_hash")
+    phone_col = existing_cols.get("phone")
+    needs_rebuild = (pwd_col is not None and pwd_col[3] == 1) or (phone_col is not None and phone_col[3] == 1)
+
+    if needs_rebuild:
+        conn.commit()
+        conn.execute("PRAGMA foreign_keys = OFF;")
+        cursor = conn.cursor()
+        cursor.execute('''
+        CREATE TABLE users_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            phone TEXT DEFAULT '',
+            password_hash TEXT,
+            role TEXT NOT NULL DEFAULT 'resident',
+            block TEXT,
+            flat_number TEXT,
+            house_no TEXT,
+            approval_status TEXT NOT NULL DEFAULT 'pending',
+            auth_provider TEXT NOT NULL DEFAULT 'email',
+            is_verified INTEGER DEFAULT 1,
+            is_active INTEGER DEFAULT 1,
+            avatar_url TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        ''')
+        has_house = "house_no" in existing_cols
+        has_approval = "approval_status" in existing_cols
+        has_provider = "auth_provider" in existing_cols
+        house_expr = "COALESCE(NULLIF(TRIM(house_no), ''), flat_number)" if has_house else "flat_number"
+        approval_expr = "COALESCE(NULLIF(TRIM(approval_status), ''), 'approved')" if has_approval else "'approved'"
+        provider_expr = "COALESCE(NULLIF(TRIM(auth_provider), ''), 'email')" if has_provider else "'email'"
+        cursor.execute(f'''
+        INSERT INTO users_new (
+            id, name, email, phone, password_hash, role,
+            block, flat_number, house_no, approval_status, auth_provider,
+            is_verified, is_active, avatar_url, created_at
+        )
+        SELECT
+            id, name, LOWER(TRIM(email)), COALESCE(phone, ''), password_hash, role,
+            block, flat_number, {house_expr}, {approval_expr}, {provider_expr},
+            COALESCE(is_verified, 1), COALESCE(is_active, 1), avatar_url, created_at
+        FROM users;
+        ''')
+        cursor.execute("DROP TABLE users;")
+        cursor.execute("ALTER TABLE users_new RENAME TO users;")
+        conn.commit()
+        conn.execute("PRAGMA foreign_keys = ON;")
+        cursor = conn.cursor()
+        print("Migrated users table: password_hash is now nullable with approval_status & auth_provider.")
+    else:
+        required_user_columns = [
+            ("name", "TEXT NOT NULL DEFAULT ''"),
+            ("house_no", "TEXT"),
+            ("email", "TEXT"),
+            ("phone", "TEXT DEFAULT ''"),
+            ("password_hash", "TEXT"),
+            ("approval_status", "TEXT NOT NULL DEFAULT 'approved'"),
+            ("auth_provider", "TEXT NOT NULL DEFAULT 'email'"),
+            ("is_verified", "INTEGER DEFAULT 1"),
+        ]
+        for col_name, col_def in required_user_columns:
+            if col_name not in existing_cols:
+                cursor.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
+                print(f"Migrated users table: added column '{col_name}'.")
 
     # Backfill house_no from flat_number and normalize emails to lowercase
     cursor.execute(
@@ -272,6 +325,12 @@ def init_db():
     cursor.execute(
         "UPDATE users SET email = LOWER(TRIM(email)) WHERE email IS NOT NULL AND email != LOWER(TRIM(email))"
     )
+    cursor.execute(
+        "UPDATE users SET approval_status = 'approved' WHERE approval_status IS NULL OR TRIM(approval_status) = ''"
+    )
+    cursor.execute(
+        "UPDATE users SET auth_provider = 'email' WHERE auth_provider IS NULL OR TRIM(auth_provider) = ''"
+    )
     # Migrate legacy default manager account to updated Kiran credentials if still present
     cursor.execute("SELECT id FROM users WHERE role = 'manager' AND email = 'manager@silverline.com'")
     legacy_mgr = cursor.fetchone()
@@ -279,7 +338,7 @@ def init_db():
         cursor.execute(
             """
             UPDATE users
-            SET name = 'Kiran', email = 'kiran96@gmail.com', phone = '+91 96328 81970', password_hash = ?
+            SET name = 'Kiran', email = 'kiran96@gmail.com', phone = '+91 96328 81970', password_hash = ?, approval_status = 'approved'
             WHERE id = ?
             """,
             (generate_password_hash("1234"), legacy_mgr[0]),
@@ -321,15 +380,15 @@ def seed_data(conn):
     resident_pwd = generate_password_hash("resident123")
 
     users = [
-        ("Kiran", "kiran96@gmail.com", "+91 96328 81970", manager_pwd, "manager", None, None, None, 1, 1),
-        ("Ananya Sharma", "ananya.sharma@silverline.com", "+91 98860 11223", resident_pwd, "resident", "Block A", "A-204", "A-204", 1, 1),
-        ("Vikram Rao", "vikram.rao@silverline.com", "+91 98860 22334", resident_pwd, "resident", "Block B", "B-402", "B-402", 1, 1),
-        ("Priya Nair", "priya.nair@silverline.com", "+91 98860 33445", resident_pwd, "resident", "Block C", "C-101", "C-101", 1, 1),
-        ("Karthik Sundaram", "karthik.s@silverline.com", "+91 98860 44556", resident_pwd, "resident", "Block D", "D-303", "D-303", 1, 1)
+        ("Kiran", "kiran96@gmail.com", "+91 96328 81970", manager_pwd, "manager", None, None, None, "approved", "email", 1, 1),
+        ("Ananya Sharma", "ananya.sharma@silverline.com", "+91 98860 11223", resident_pwd, "resident", "Block A", "A-204", "A-204", "approved", "email", 1, 1),
+        ("Vikram Rao", "vikram.rao@silverline.com", "+91 98860 22334", resident_pwd, "resident", "Block B", "B-402", "B-402", "approved", "email", 1, 1),
+        ("Priya Nair", "priya.nair@silverline.com", "+91 98860 33445", resident_pwd, "resident", "Block C", "C-101", "C-101", "approved", "email", 1, 1),
+        ("Karthik Sundaram", "karthik.s@silverline.com", "+91 98860 44556", resident_pwd, "resident", "Block D", "D-303", "D-303", "approved", "email", 1, 1)
     ]
     cursor.executemany('''
-    INSERT INTO users (name, email, phone, password_hash, role, block, flat_number, house_no, is_verified, is_active)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO users (name, email, phone, password_hash, role, block, flat_number, house_no, approval_status, auth_provider, is_verified, is_active)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ''', users)
 
     # 3. Apartment Flats Configuration (120 units across 4 blocks)

@@ -1,17 +1,13 @@
-// Manager Login Modal Component - Clean, Minimal Authentication Interface
+// Manager Login Modal Component - Simple Email & Password Authentication
 window.ManagerLoginModal = function({ isOpen, onClose, onSuccess }) {
-  const [mode, setMode] = React.useState('login'); // 'login' | 'forgot'
   const [email, setEmail] = React.useState('kiran96@gmail.com');
   const [password, setPassword] = React.useState('1234');
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState('');
-  const [successMsg, setSuccessMsg] = React.useState('');
 
   React.useEffect(() => {
     if (isOpen) {
-      setMode('login');
       setError('');
-      setSuccessMsg('');
     }
   }, [isOpen]);
 
@@ -22,11 +18,7 @@ window.ManagerLoginModal = function({ isOpen, onClose, onSuccess }) {
     setError('');
     setLoading(true);
     try {
-      const res = await API.auth.login({
-        email,
-        password,
-        role: 'manager'
-      });
+      const res = await API.auth.managerLogin(email, password);
       if (res.success) {
         onSuccess(res.user);
         onClose();
@@ -74,88 +66,56 @@ window.ManagerLoginModal = function({ isOpen, onClose, onSuccess }) {
               <span>{error}</span>
             </div>
           )}
-          {successMsg && (
-            <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center space-x-2">
-              <span>✓</span>
-              <span>{successMsg}</span>
+
+          <form onSubmit={handleManagerLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                Manager / Admin Email
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="kiran96@gmail.com"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
+              />
             </div>
-          )}
 
-          {mode === 'login' ? (
-            <form onSubmit={handleManagerLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Manager / Admin Email
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="kiran96@gmail.com"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
-                />
+            <div>
+              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                Security Password
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-xl text-sm font-extrabold text-[#2C1810] bg-gradient-to-r from-[#FCE08B] via-[#D4AF37] to-[#B78A1D] hover:shadow-lg hover:shadow-[#D4AF37]/30 transition disabled:opacity-50 cursor-pointer"
+            >
+              {loading ? 'Authenticating Admin...' : 'Sign In to Manager Portal'}
+            </button>
+
+            {/* Quick Demo Credentials Reminder */}
+            <div className="pt-3 border-t border-gray-100 text-center">
+              <p className="text-[11px] text-gray-500 mb-2 font-medium">
+                Demo Credentials:
+              </p>
+              <div className="p-2.5 rounded-xl bg-[#FAF2EC] border border-[#D4AF37]/30 text-xs text-[#2C1810] inline-block text-left w-full space-y-0.5">
+                <p>👤 <strong>Apartment Manager:</strong> Kiran</p>
+                <p>✉️ <strong>Email:</strong> kiran96@gmail.com</p>
+                <p>🔑 <strong>Password:</strong> 1234</p>
               </div>
-
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-                    Security Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => { setMode('forgot'); setError(''); setSuccessMsg(''); }}
-                    className="text-xs font-semibold text-[#D4AF37] hover:underline cursor-pointer"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 rounded-xl text-sm font-extrabold text-[#2C1810] bg-gradient-to-r from-[#FCE08B] via-[#D4AF37] to-[#B78A1D] hover:shadow-lg hover:shadow-[#D4AF37]/30 transition disabled:opacity-50 cursor-pointer"
-              >
-                {loading ? 'Authenticating Admin...' : 'Sign In to Manager Portal'}
-              </button>
-
-              {/* Quick Demo Credentials Reminder */}
-              <div className="pt-3 border-t border-gray-100 text-center">
-                <p className="text-[11px] text-gray-500 mb-2 font-medium">
-                  Demo Credentials:
-                </p>
-                <div className="p-2.5 rounded-xl bg-[#FAF2EC] border border-[#D4AF37]/30 text-xs text-[#2C1810] inline-block text-left w-full space-y-0.5">
-                  <p>👤 <strong>Apartment Manager:</strong> Kiran</p>
-                  <p>✉️ <strong>Email:</strong> kiran96@gmail.com</p>
-                  <p>🔑 <strong>Password:</strong> 1234</p>
-                </div>
-              </div>
-            </form>
-          ) : (
-            <window.ForgotPasswordFlow
-              initialEmail={email}
-              placeholderEmail="kiran96@gmail.com"
-              onBackToLogin={() => { setMode('login'); setError(''); setSuccessMsg(''); }}
-              onResetComplete={(resetEmail, msg) => {
-                setMode('login');
-                setEmail(resetEmail);
-                setPassword('');
-                setError('');
-                setSuccessMsg(msg || 'Password updated successfully. You can now log in.');
-              }}
-              setParentError={setError}
-              setParentSuccess={setSuccessMsg}
-            />
-          )}
+            </div>
+          </form>
         </div>
 
       </div>

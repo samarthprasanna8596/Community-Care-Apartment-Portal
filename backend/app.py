@@ -18,23 +18,18 @@ except ImportError:
 from flask import Flask, request, jsonify, send_from_directory, Response
 from flask_cors import CORS
 from database import get_db, init_db
-from auth import (
-    hash_password, verify_password, create_access_token,
-    decode_access_token, get_user_from_token,
-    process_send_otp, process_verify_otp, process_reset_password,
-    generate_otp_code, hash_otp, get_otp_expiry,
-    sync_google_form_residents, process_google_form_register
-)
+from auth import get_user_from_token
+from routes.auth_routes import auth_bp
 
 app = Flask(__name__, static_folder="../public", static_url_path="")
 CORS(app)
+app.register_blueprint(auth_bp)
 
-# Ensure database schema is migrated and sync any Google Form residents on startup
+# Ensure database schema is migrated on startup
 try:
     init_db()
-    sync_google_form_residents()
 except Exception as startup_err:
-    print(f"[Startup Sync WARN] {repr(startup_err)}", flush=True)
+    print(f"[Startup DB WARN] {repr(startup_err)}", flush=True)
 
 PUBLIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "public")
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
@@ -84,189 +79,7 @@ def sse_events():
         }
     )
 
-# ----------------- Auth Routes -----------------
-@app.route("/api/auth/register", methods=["POST"])
-def register():
-    data = request.get_json(silent=True) or {}
-    name = data.get("name", "").strip()
-    email = data.get("email", "").strip().lower()
-    phone = data.get("phone", "").strip()
-    password = data.get("password", "")
-    block = data.get("block", "").strip()
-    flat_number = data.get("flat_number", "").strip()
-
-    if not (name and email and phone and password and block and flat_number):
-        return jsonify({"error": "All fields are required"}), 400
-
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
-    if cursor.fetchone():
-        conn.close()
-        return jsonify({"error": "Email is already registered"}), 400
-
-    pwd_hash = hash_password(password)
-    cursor.execute('''
-    INSERT INTO users (name, email, phone, password_hash, role, block, flat_number, house_no, is_verified, is_active)
-    VALUES (?, ?, ?, ?, 'resident', ?, ?, ?, 1, 1)
-    ''', (name, email, phone, pwd_hash, block, flat_number, flat_number))
-    user_id = cursor.lastrowid
-
-    cursor.execute('''
-    INSERT INTO notifications (recipient_role, recipient_user_id, title, message, category, link)
-    VALUES ('resident', ?, 'Welcome to Shivaganga Silverline', 'Your resident profile has been successfully set up.', 'Account', '/profile')
-    ''', (user_id,))
-
-    cursor.execute('''
-    INSERT INTO audit_logs (actor_name, actor_role, action, target, details)
-    VALUES (?, 'resident', 'REGISTER', ?, 'New resident registered successfully.')
-    ''', (name, f"{block} - {flat_number}"))
-
-    conn.commit()
-    conn.close()
-
-    token = create_access_token({"sub": user_id, "email": email, "role": "resident", "name": name, "block": block, "flat": flat_number})
-    return jsonify({
-        "success": True,
-        "token": token,
-        "user": {
-            "id": user_id,
-            "name": name,
-            "email": email,
-            "phone": phone,
-            "role": "resident",
-            "block": block,
-            "flat_number": flat_number,
-            "house_no": flat_number
-        }
-    })
-
-@app.route("/api/auth/login", methods=["POST"])
-def login():
-    data = request.get_json(silent=True) or {}
-    email = data.get("email", "").strip().lower()
-    password = data.get("password", "")
-    role_requested = data.get("role", "resident")
-
-    if not (email and password):
-        return jsonify({"error": "Email and password are required"}), 400
-
-    # Sync Google Form Sheet residents so newly submitted users can log in immediately
-    sync_google_form_residents()
-
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute("SELECT id, name, email, phone, password_hash, role, block, flat_number, house_no, is_active, is_verified FROM users WHERE email = ?", (email,))
-    user = cursor.fetchone()
-    conn.close()
-
-    if not user or not verify_password(password, user["password_hash"]):
-        return jsonify({"error": "Invalid email or password"}), 401
-
-    if not user["is_active"]:
-        return jsonify({"error": "Account is deactivated. Please contact management."}), 403
-
-    if role_requested == "manager" and user["role"] != "manager":
-        return jsonify({"error": "Access denied. Manager credentials required."}), 403
-
-    token = create_access_token({
-        "sub": user["id"],
-        "email": user["email"],
-        "role": user["role"],
-        "name": user["name"],
-        "block": user["block"],
-        "flat": user["flat_number"]
-    })
-
-    return jsonify({
-        "success": True,
-        "token": token,
-        "user": {
-            "id": user["id"],
-            "name": user["name"],
-            "email": user["email"],
-            "phone": user["phone"],
-            "role": user["role"],
-            "block": user["block"],
-            "flat_number": user["flat_number"],
-            "house_no": user["house_no"]
-        }
-    })
-
-@app.route("/api/auth/sync-form", methods=["POST"])
-def sync_form():
-    result = sync_google_form_residents()
-    return jsonify(result), 200
-
-@app.route("/api/auth/google-form-register", methods=["POST"])
-def google_form_register():
-    data = request.get_json(silent=True) or {}
-    secret = request.headers.get("X-Form-Secret", "")
-    payload, status = process_google_form_register(data, secret)
-    return jsonify(payload), status
-
-@app.route("/api/auth/send-otp", methods=["POST"])
-def send_otp():
-    data = request.get_json(silent=True) or {}
-    payload, status = process_send_otp(data.get("email", ""), data.get("purpose", "reset_password"))
-    return jsonify(payload), status
-
-@app.route("/api/auth/verify-otp", methods=["POST"])
-def verify_otp():
-    data = request.get_json(silent=True) or {}
-    payload, status = process_verify_otp(data.get("email", ""), data.get("otp", ""))
-    return jsonify(payload), status
-
-@app.route("/api/auth/forgot-password", methods=["POST"])
-def forgot_password():
-    data = request.get_json(silent=True) or {}
-    email = data.get("email", "").strip().lower()
-    if not email:
-        return jsonify({"error": "Email is required"}), 400
-
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute("SELECT id, name FROM users WHERE email = ?", (email,))
-    user = cursor.fetchone()
-    if not user:
-        conn.close()
-        return jsonify({"error": "No account found with this email"}), 404
-
-    otp = generate_otp_code()
-    otp_hash = hash_otp(otp)
-    expires_at = get_otp_expiry()
-
-    cursor.execute(
-        "UPDATE users SET otp_code = ?, otp_expires_at = ?, otp_attempts = 0 WHERE id = ?",
-        (otp_hash, expires_at, user["id"]),
-    )
-    conn.commit()
-    conn.close()
-
-    return jsonify({
-        "success": True,
-        "message": f"Verification code sent to {email}.",
-        "demo_otp": otp
-    })
-
-@app.route("/api/auth/reset-password", methods=["POST"])
-def reset_password():
-    data = request.get_json(silent=True) or {}
-    payload, status = process_reset_password(
-        data.get("email", ""),
-        data.get("otp", ""),
-        data.get("new_password", ""),
-    )
-    return jsonify(payload), status
-
-@app.route("/api/auth/me", methods=["GET"])
-def get_me():
-    auth_header = request.headers.get("Authorization", "")
-    token = auth_header.replace("Bearer ", "") if auth_header.startswith("Bearer ") else ""
-    user = get_user_from_token(token)
-    if not user:
-        return jsonify({"error": "Unauthorized"}), 401
-    return jsonify({"user": user})
+# Auth routes are registered via auth_bp (backend/routes/auth_routes.py)
 
 # ----------------- Complaints Routes -----------------
 @app.route("/api/complaints", methods=["GET"])
@@ -615,7 +428,7 @@ def get_stats():
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND is_active = 1")
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND is_active = 1 AND COALESCE(approval_status, 'approved') = 'approved'")
     total_residents = cursor.fetchone()[0]
 
     cursor.execute("SELECT COUNT(*) FROM complaints")
@@ -1061,7 +874,7 @@ def get_residents():
     conn = get_db()
     cursor = conn.cursor()
 
-    query = "SELECT id, name, email, phone, role, block, flat_number, is_verified, is_active, created_at FROM users WHERE role = 'resident'"
+    query = "SELECT id, name, email, phone, role, block, flat_number, house_no, approval_status, auth_provider, is_verified, is_active, created_at FROM users WHERE role = 'resident' AND COALESCE(approval_status, 'approved') = 'approved'"
     args = []
     if block:
         query += " AND block = ?"

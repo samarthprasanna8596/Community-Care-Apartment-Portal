@@ -45,51 +45,55 @@ const API = {
 
   // Auth
   auth: {
-    async register(userData) {
-      const res = await API.request('/api/auth/register', {
+    async config() {
+      return API.request('/api/auth/config');
+    },
+    async managerLogin(email, password) {
+      const res = await API.request('/api/auth/manager/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+      if (res.token) API.setAuth(res.token, res.user);
+      return res;
+    },
+    async residentLogin(email, password) {
+      const res = await API.request('/api/auth/resident/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+      if (res.token) API.setAuth(res.token, res.user);
+      return res;
+    },
+    async requestAccess(userData) {
+      return API.request('/api/auth/resident/request-access', {
         method: 'POST',
         body: JSON.stringify(userData)
       });
-      if (res.token) API.setAuth(res.token, res.user);
-      return res;
     },
-    async login(credentials) {
-      const res = await API.request('/api/auth/login', {
+    async googleSignup(credential, extra = {}) {
+      return API.request('/api/auth/resident/google-signup', {
         method: 'POST',
-        body: JSON.stringify(credentials)
+        body: JSON.stringify({ id_token: credential, ...extra })
+      });
+    },
+    async setResidentPassword(email, password) {
+      const res = await API.request('/api/auth/resident/set-password', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
       });
       if (res.token) API.setAuth(res.token, res.user);
       return res;
     },
-    async sendOtp(email, purpose = 'reset_password') {
-      return API.request('/api/auth/send-otp', {
-        method: 'POST',
-        body: JSON.stringify({ email, purpose })
+    async getResidentRequests() {
+      return API.request('/api/auth/manager/resident-requests');
+    },
+    async approveResidentRequest(residentId) {
+      return API.request(`/api/auth/manager/resident-requests/${residentId}/approve`, {
+        method: 'POST'
       });
     },
-    async verifyOtp(email, otp) {
-      return API.request('/api/auth/verify-otp', {
-        method: 'POST',
-        body: JSON.stringify({ email, otp })
-      });
-    },
-    async forgotPassword(email) {
-      return API.request('/api/auth/send-otp', {
-        method: 'POST',
-        body: JSON.stringify({ email, purpose: 'reset_password' })
-      });
-    },
-    async resetPassword(emailOrData, otp, newPassword) {
-      const payload = typeof emailOrData === 'object' && emailOrData !== null
-        ? emailOrData
-        : { email: emailOrData, otp, new_password: newPassword };
-      return API.request('/api/auth/reset-password', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-    },
-    async syncForm() {
-      return API.request('/api/auth/sync-form', {
+    async rejectResidentRequest(residentId) {
+      return API.request(`/api/auth/manager/resident-requests/${residentId}/reject`, {
         method: 'POST'
       });
     },

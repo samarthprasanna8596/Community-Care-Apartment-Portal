@@ -30,10 +30,9 @@ def run_tests():
     print(f"✓ 2. Stats API verified: {data['total_residents']} residents, {data['total_complaints']} complaints, 7 categories", flush=True)
 
     # 3. Test Resident Login
-    res = client.post("/api/auth/login", json={
+    res = client.post("/api/auth/resident/login", json={
         "email": "ananya.sharma@silverline.com",
-        "password": "resident123",
-        "role": "resident"
+        "password": "resident123"
     })
     assert res.status_code == 200
     res_data = res.get_json()
@@ -42,10 +41,9 @@ def run_tests():
     print("✓ 3. Resident login verified for Ananya Sharma (A-204)", flush=True)
 
     # 4. Test Manager Login
-    res = client.post("/api/auth/login", json={
+    res = client.post("/api/auth/manager/login", json={
         "email": "kiran96@gmail.com",
-        "password": "1234",
-        "role": "manager"
+        "password": "1234"
     })
     assert res.status_code == 200
     mgr_data = res.get_json()
@@ -172,21 +170,40 @@ def run_tests():
     assert res.status_code == 200
     print("✓ 16. Amenity facility reservation verified", flush=True)
 
-    # 17. Test Forgot Password & OTP
-    res = client.post("/api/auth/forgot-password", json={
-        "email": "ananya.sharma@silverline.com"
+    # 17. Test Resident Access Request -> Manager Approval -> Set Password -> Login
+    test_email = "aarav.test@silverline.com"
+    res = client.post("/api/auth/resident/request-access", json={
+        "name": "Aarav Kulkarni",
+        "house_no": "A-102",
+        "email": test_email,
+        "phone": "+91 98765 43210",
+        "auth_provider": "email"
     })
-    assert res.status_code == 200
-    otp = res.get_json()["demo_otp"]
-    assert len(otp) == 6
+    assert res.status_code in (200, 201)
+    assert res.get_json()["status"] == "pending"
 
-    res = client.post("/api/auth/reset-password", json={
-        "email": "ananya.sharma@silverline.com",
-        "otp": otp,
-        "new_password": "resident123"
+    req_list = client.get("/api/auth/manager/resident-requests", headers={"Authorization": f"Bearer {manager_token}"})
+    assert req_list.status_code == 200
+    pending_row = next((r for r in req_list.get_json()["requests"] if r["email"] == test_email), None)
+    assert pending_row is not None
+
+    app_res = client.post(f"/api/auth/manager/resident-requests/{pending_row['id']}/approve", headers={"Authorization": f"Bearer {manager_token}"})
+    assert app_res.status_code == 200
+
+    set_res = client.post("/api/auth/resident/set-password", json={
+        "email": test_email,
+        "password": "secret123"
     })
-    assert res.status_code == 200
-    print(f"✓ 17. Password reset & 6-digit OTP verified (OTP: {otp})", flush=True)
+    assert set_res.status_code == 200
+    assert set_res.get_json()["success"] is True
+
+    login_res = client.post("/api/auth/resident/login", json={
+        "email": test_email,
+        "password": "secret123"
+    })
+    assert login_res.status_code == 200
+    assert login_res.get_json()["user"]["name"] == "Aarav Kulkarni"
+    print("✓ 17. Resident request-access -> manager approval -> set-password -> login verified", flush=True)
 
     # 18. Test Audit Logs
     res = client.get("/api/audit-logs", headers={"Authorization": f"Bearer {manager_token}"})
