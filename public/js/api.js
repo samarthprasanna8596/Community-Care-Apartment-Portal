@@ -18,8 +18,13 @@ const API = {
     }
   },
 
+  getBaseUrl() {
+    const raw = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) || '';
+    return String(raw).replace(/\/+$/, '');
+  },
+
   async request(endpoint, options = {}) {
-    const url = endpoint.startsWith('http') ? endpoint : endpoint;
+    const url = endpoint.startsWith('http') ? endpoint : `${this.getBaseUrl()}${endpoint}`;
     const headers = options.headers || {};
 
     if (this.token && !headers['Authorization']) {
@@ -293,7 +298,7 @@ const API = {
   initRealtimeEvents() {
     if (this.eventSource) return;
     try {
-      this.eventSource = new EventSource('/api/events');
+      this.eventSource = new EventSource(`${this.getBaseUrl()}/api/events`);
       this.eventSource.onopen = () => {
         console.log('[SSE] Live stream connected to Shivaganga Silverline Hub');
       };

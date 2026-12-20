@@ -4,6 +4,7 @@ import json
 import queue
 import random
 import uuid
+import tempfile
 from datetime import datetime, timedelta
 
 # Ensure backend directory is in path
@@ -31,8 +32,14 @@ try:
 except Exception as startup_err:
     print(f"[Startup DB WARN] {repr(startup_err)}", flush=True)
 
-PUBLIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "public")
-UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PUBLIC_DIR = os.path.join(_ROOT_DIR, "public")
+_BUNDLED_UPLOAD_DIR = os.path.join(_ROOT_DIR, "uploads")
+UPLOAD_DIR = (
+    os.path.join(tempfile.gettempdir(), "uploads")
+    if (os.environ.get("VERCEL") or not os.access(_ROOT_DIR, os.W_OK))
+    else _BUNDLED_UPLOAD_DIR
+)
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # Event subscribers for Server-Sent Events (SSE)
@@ -57,6 +64,10 @@ def sse_events():
     event_subscribers.append(q)
 
     def event_stream():
+        if os.environ.get("VERCEL"):
+            yield "retry: 30000\n"
+            yield f"data: {json.dumps({'type': 'CONNECTED', 'message': 'Connected to Shivaganga Silverline'})}\n\n"
+            return
         yield f"data: {json.dumps({'type': 'CONNECTED', 'message': 'Live Connected to Shivaganga Silverline'})}\n\n"
         try:
             while True:
@@ -1102,7 +1113,9 @@ def upload_file():
 
 @app.route("/uploads/<path:filename>")
 def serve_upload(filename):
-    return send_from_directory(UPLOAD_DIR, filename)
+    if os.path.exists(os.path.join(UPLOAD_DIR, filename)):
+        return send_from_directory(UPLOAD_DIR, filename)
+    return send_from_directory(_BUNDLED_UPLOAD_DIR, filename)
 
 # ----------------- Audit Logs & Notifications -----------------
 @app.route("/api/audit-logs", methods=["GET"])

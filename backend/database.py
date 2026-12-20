@@ -1,11 +1,26 @@
 import sqlite3
 import os
+import shutil
+import tempfile
 from werkzeug.security import generate_password_hash
 from datetime import datetime, timedelta
 
-DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'community_care.db')
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_BUNDLED_DB_PATH = os.path.join(_PROJECT_ROOT, 'community_care.db')
+_VERCEL_TMP_DB_PATH = os.path.join(tempfile.gettempdir(), 'community_care.db')
+_IS_VERCEL_OR_READONLY = bool(os.environ.get('VERCEL')) or not os.access(_PROJECT_ROOT, os.W_OK)
+
+DB_PATH = os.environ.get('DATABASE_PATH') or (_VERCEL_TMP_DB_PATH if _IS_VERCEL_OR_READONLY else _BUNDLED_DB_PATH)
+
+
+def _ensure_db_file():
+    if DB_PATH == _VERCEL_TMP_DB_PATH and not os.path.exists(DB_PATH) and os.path.exists(_BUNDLED_DB_PATH):
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        shutil.copy2(_BUNDLED_DB_PATH, DB_PATH)
+
 
 def get_db():
+    _ensure_db_file()
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
