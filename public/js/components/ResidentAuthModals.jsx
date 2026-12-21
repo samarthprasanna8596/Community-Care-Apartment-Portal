@@ -104,13 +104,6 @@ window.ResidentAuthModals = function({ isOpen, initialMode = 'login', onClose, o
 
   if (!isOpen) return null;
 
-  const fillDemoResident = (email, pwd) => {
-    setLoginEmail(email);
-    setLoginPassword(pwd);
-    setError('');
-    setInfoMsg('');
-  };
-
   const handleResidentLogin = async (e) => {
     e.preventDefault();
     setError('');
@@ -271,7 +264,7 @@ window.ResidentAuthModals = function({ isOpen, initialMode = 'login', onClose, o
                   required
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="e.g. ananya.sharma@silverline.com"
+                  placeholder="Enter your email"
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
                 />
               </div>
@@ -284,7 +277,7 @@ window.ResidentAuthModals = function({ isOpen, initialMode = 'login', onClose, o
                   type="password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Enter password (leave blank if newly approved)"
+                  placeholder="Enter your password"
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
                 />
               </div>
@@ -307,39 +300,6 @@ window.ResidentAuthModals = function({ isOpen, initialMode = 'login', onClose, o
                   Request Access / Check Approval
                 </button>
               </p>
-
-              {/* Demo Accounts Quick Pick */}
-              <div className="pt-4 border-t border-gray-100">
-                <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 text-center">
-                  Quick Demo Resident Logins:
-                </p>
-                <div className="grid grid-cols-3 gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => fillDemoResident('ananya.sharma@silverline.com', 'resident123')}
-                    className="p-2 rounded-lg bg-gray-50 hover:bg-amber-50 border border-gray-200 hover:border-[#D4AF37] text-left transition cursor-pointer"
-                  >
-                    <p className="font-bold text-gray-800">Flat A-204</p>
-                    <p className="text-[10px] text-gray-500 truncate">Ananya S.</p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemoResident('vikram.rao@silverline.com', 'resident123')}
-                    className="p-2 rounded-lg bg-gray-50 hover:bg-amber-50 border border-gray-200 hover:border-[#D4AF37] text-left transition cursor-pointer"
-                  >
-                    <p className="font-bold text-gray-800">Flat B-402</p>
-                    <p className="text-[10px] text-gray-500 truncate">Vikram Rao</p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemoResident('priya.nair@silverline.com', 'resident123')}
-                    className="p-2 rounded-lg bg-gray-50 hover:bg-amber-50 border border-gray-200 hover:border-[#D4AF37] text-left transition cursor-pointer"
-                  >
-                    <p className="font-bold text-gray-800">Flat C-101</p>
-                    <p className="text-[10px] text-gray-500 truncate">Priya Nair</p>
-                  </button>
-                </div>
-              </div>
             </form>
           )}
 
@@ -390,7 +350,7 @@ window.ResidentAuthModals = function({ isOpen, initialMode = 'login', onClose, o
                     required
                     value={signupName}
                     onChange={(e) => setSignupName(e.target.value)}
-                    placeholder="e.g. Aarav Kulkarni"
+                    placeholder="Enter your full name"
                     className="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
                   />
                 </div>
@@ -418,7 +378,7 @@ window.ResidentAuthModals = function({ isOpen, initialMode = 'login', onClose, o
                       required
                       value={signupPhone}
                       onChange={(e) => setSignupPhone(e.target.value)}
-                      placeholder="e.g. +91 98765 43210"
+                      placeholder="Enter your phone number"
                       className="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
                     />
                   </div>
@@ -433,7 +393,7 @@ window.ResidentAuthModals = function({ isOpen, initialMode = 'login', onClose, o
                     required
                     value={signupEmail}
                     onChange={(e) => setSignupEmail(e.target.value)}
-                    placeholder="e.g. aarav@gmail.com"
+                    placeholder="Enter your email"
                     className="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
                   />
                 </div>

@@ -13,7 +13,7 @@ window.AboutSection = function() {
             A Haven of Comfort, Safety &amp; Modern Community Living
           </h2>
           <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-            Shivaganga Silverline Apartments is a premier residential enclave located right opposite KSIT College in Raghuvanahalli, Bengaluru. Our digital Community Care system bridges residents and estate management to guarantee rapid issue turnaround, absolute financial transparency, and harmonious living.
+            Shivaganga Silverline Apartments is a premier residential enclave located right Opposite To KSIT College in Raghuvanahalli, Bengaluru. Our digital Community Care system bridges residents and estate management to guarantee rapid issue turnaround, absolute financial transparency, and harmonious living.
           </p>
         </div>
 
@@ -25,7 +25,7 @@ window.AboutSection = function() {
                 Prime South Bengaluru Location
               </span>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                Opposite KSIT College, Raghuvanahalli – 560062
+                Opposite To KSIT College, Raghuvanahalli – 560062
               </h3>
               <p className="text-sm text-[#EADBC8] leading-relaxed">
                 Seamlessly connected via Kanakapura Road and Namma Metro Green Line (Vajarahalli &amp; Thalaghattapura stations). Close proximity to leading schools, healthcare centers (Astra Hospital), and shopping hubs.

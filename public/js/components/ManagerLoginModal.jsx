@@ -1,12 +1,14 @@
 // Manager Login Modal Component - Simple Email & Password Authentication
 window.ManagerLoginModal = function({ isOpen, onClose, onSuccess }) {
-  const [email, setEmail] = React.useState('kiran96@gmail.com');
-  const [password, setPassword] = React.useState('1234');
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState('');
 
   React.useEffect(() => {
     if (isOpen) {
+      setEmail('');
+      setPassword('');
       setError('');
     }
   }, [isOpen]);
@@ -77,7 +79,7 @@ window.ManagerLoginModal = function({ isOpen, onClose, onSuccess }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="kiran96@gmail.com"
+                placeholder="Enter your email"
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
               />
             </div>
@@ -91,7 +93,7 @@ window.ManagerLoginModal = function({ isOpen, onClose, onSuccess }) {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Enter your password"
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] text-sm"
               />
             </div>
@@ -103,18 +105,6 @@ window.ManagerLoginModal = function({ isOpen, onClose, onSuccess }) {
             >
               {loading ? 'Authenticating Admin...' : 'Sign In to Manager Portal'}
             </button>
-
-            {/* Quick Demo Credentials Reminder */}
-            <div className="pt-3 border-t border-gray-100 text-center">
-              <p className="text-[11px] text-gray-500 mb-2 font-medium">
-                Demo Credentials:
-              </p>
-              <div className="p-2.5 rounded-xl bg-[#FAF2EC] border border-[#D4AF37]/30 text-xs text-[#2C1810] inline-block text-left w-full space-y-0.5">
-                <p>👤 <strong>Apartment Manager:</strong> Kiran</p>
-                <p>✉️ <strong>Email:</strong> kiran96@gmail.com</p>
-                <p>🔑 <strong>Password:</strong> 1234</p>
-              </div>
-            </div>
           </form>
         </div>
 

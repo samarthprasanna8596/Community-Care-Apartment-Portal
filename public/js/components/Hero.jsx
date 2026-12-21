@@ -56,7 +56,7 @@ window.Hero = function ({ onOpenResidentLogin, onNavigate, user }) {
         <div className="inline-flex items-center justify-center space-x-2.5 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-[#1A0D07]/70 border border-[#8C6D58]/40 text-xs sm:text-sm text-[#FDF8F5] max-w-2xl mx-auto text-center shadow-sm backdrop-blur-sm">
           <span className="text-[#D4AF37] text-base sm:text-lg">📍</span>
           <span className="font-medium text-center">
-            3rd Cross Road, Opposite KSIT College, Raghuvanahalli, Bengaluru, Karnataka – 560062.
+            3rd Cross Road, Opposite To KSIT College, Raghuvanahalli, Bengaluru, Karnataka – 560062.
           </span>
         </div>
 

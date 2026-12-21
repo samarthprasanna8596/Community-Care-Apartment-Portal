@@ -33,7 +33,7 @@ if __name__ == "__main__":
 
     print("==================================================================")
     print("  SHIVAGANGA SILVERLINE – COMMUNITY CARE & MANAGEMENT SYSTEM")
-    print("  3rd Cross Road, Opp KSIT College, Raghuvanahalli, Bengaluru – 560062")
+    print("  3rd Cross Road, Opposite To KSIT College, Raghuvanahalli, Bengaluru – 560062")
     print("  Project Tagline: 'One Community. One Platform. Better Living.'")
     print(f"  Live Server running at: http://127.0.0.1:{target_port}")
     print("==================================================================")

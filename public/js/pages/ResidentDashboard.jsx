@@ -1295,7 +1295,7 @@ window.ResidentDashboard = function({ user, onLogout, onBackToHome, preselectedC
               <div className="border-b-2 border-[#D4AF37] pb-4 flex justify-between items-start">
                 <div>
                   <h2 className="text-lg font-black text-[#2C1810]">SHIVAGANGA SILVERLINE APARTMENTS</h2>
-                  <p className="text-gray-500 text-[10px]">Opp KSIT College, Raghuvanahalli, Bengaluru – 560062</p>
+                  <p className="text-gray-500 text-[10px]">Opposite To KSIT College, Raghuvanahalli, Bengaluru – 560062</p>
                   <p className="text-gray-500 text-[10px]">RWA Reg: DRB-3/SOR/512/2020-21</p>
                 </div>
                 <div className="text-right">

@@ -15,7 +15,7 @@ window.Navbar = function({ user, onOpenResidentLogin, onOpenManagerLogin, onNavi
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
           <div className="flex items-center space-x-2 text-[#EADBC8]">
             <span className="inline-block w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse"></span>
-            <span>📍 <strong>Shivaganga Silverline:</strong> 3rd Cross Rd, Opp KSIT College, Raghuvanahalli, Bengaluru – 560062</span>
+            <span>📍 <strong>Shivaganga Silverline:</strong> 3rd Cross Rd, Opposite To KSIT College, Raghuvanahalli, Bengaluru – 560062</span>
           </div>
           <div className="flex items-center space-x-4 text-xs font-medium">
             <a 

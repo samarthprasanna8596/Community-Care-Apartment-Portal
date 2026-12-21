@@ -28,7 +28,7 @@ window.Footer = function({ onOpenResidentLogin, onOpenManagerLogin, onNavigate }
             <div className="p-3.5 rounded-2xl bg-[#2C1810] border border-[#D4AF37]/30 text-xs space-y-1">
               <p className="font-bold text-[#FCE08B]">📍 Apartment Campus Location:</p>
               <p className="text-gray-300">
-                3rd Cross Road, Opposite KSIT College,<br />
+                3rd Cross Road, Opposite To KSIT College,<br />
                 Raghuvanahalli, Bengaluru, Karnataka – 560062
               </p>
             </div>
