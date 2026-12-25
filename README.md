@@ -1,47 +1,57 @@
 # Shivaganga Silverline – Community Care & Apartment Management System
 
-**Shivaganga Silverline Apartments**  
-3rd Cross Road, Opposite To KSIT College, Raghuvanahalli, Bengaluru, Karnataka – 560062  
-*"One Community. One Platform. Better Living."*
+**Location:** 3rd Cross Road, Opposite To KSIT College, Raghuvanahalli, Bengaluru, Karnataka – 560062  
+**Tagline:** *"One Community. One Platform. Better Living."*  
+**Campus:** 120 residences across 4 blocks (Blocks A, B, C, and D)
 
-A responsive, role-based residential apartment management and complaint resolution platform engineered for **Shivaganga Silverline Apartments** (120 premium residences across Blocks A, B, C, and D). It replaces manual registers and ad-hoc messaging with a centralized digital command system connecting residents, on-site maintenance staff, and estate management.
+A role-based residential apartment management and complaint resolution web portal built for **Shivaganga Silverline Apartments**. It connects residents, on-site maintenance staff, and estate management through a centralized platform.
 
 ---
 
-## 🌟 Executive Overview
+## ✨ Key Features
 
-- **Public Community Portal:** Architectural entrance hero section, community overview, service catalog, live database telemetry, 4-step resolution process, amenity booking, and 24/7 Bengaluru emergency directory.
-- **Resident Portal (Manager-Approved Access):** Resident access requests via email, manager approval before first-time password setup, instant complaint lodging across 7 problem modules, photo/video evidence attachment, automatic unique ticket IDs (`SSL-2026-XXXX`), visual 7-stage resolution timeline, downloadable maintenance invoices & receipts with instant UPI payment, digital visitor gate passes, and 1–5 star service feedback.
-- **Estate Manager Administrative Portal (Restricted Access):** Centralized complaint triage table, multi-parameter filtering, staff assignment with technician workload tracking, resident access request approvals, resident directory & account controls, society broadcast announcements, maintenance billing & expense ledger, and an immutable audit trail.
+- **Public Community Portal:** Hero showcase, community overview, service catalog, live telemetry, 4-step resolution process, amenity booking overview, and 24/7 emergency directory.
+- **Resident Portal (Manager-Approved Access):** Residents submit an email access request, wait for Estate Manager approval, create their own password, and then log in to lodge complaints across 7 modules with photo/video evidence, track unique tickets (`SSL-2026-XXXX`) on a 7-stage timeline, view/pay maintenance invoices via UPI, generate digital visitor gate passes, and submit 1–5 star feedback.
+- **Estate Manager Portal (Restricted Access):** Centralized complaint triage table with filtering, staff assignment and workload tracking, resident access request approval/rejection workflow, resident directory and account controls, society announcements, billing & expense ledger, and an audit log.
+
+---
+
+## 🛠️ Tech Stack & Tools Used
+
+- **Frontend:** React 18, Tailwind CSS, Plus Jakarta Sans & Inter, Chart.js (served via `frontend/index.html` with no build step)
+- **Backend:** Python 3, Flask, Flask-CORS, PyJWT, Werkzeug security hashing (`scrypt`), `python-dotenv`
+- **Database:** SQLite (`backend/community_care.db`) with foreign keys and schema migrations
+- **Real-Time Updates:** Server-Sent Events (SSE) at `/api/events` and WebSocket broadcast helper
+- **File Storage:** Local complaint photo/attachment uploads in `backend/uploads/` served at `/uploads/...`
+- **Deployment:** Vercel serverless configuration (`vercel.json` & `api/index.py`)
+- **Development Tools:** Google Antigravity, Visual Studio Code, Git & GitHub
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-Somu_Project/
-├── start_server.py               # Local entry point (runs Flask on [http://127.0.0.1:8000](http://127.0.0.1:8000))
-├── test_suite.py                 # Integration test suite
+Community-Care-Apartment-Portal/
+├── start_server.py               # Local server launcher ([http://127.0.0.1:8000](http://127.0.0.1:8000))
+├── test_suite.py                 # Automated integration test suite
 ├── requirements.txt              # Python dependencies
-├── vercel.json                   # Vercel serverless & static routing config
+├── vercel.json                   # Vercel routing & serverless config
 ├── api/
-│   └── index.py                  # Vercel Python WSGI serverless entry point
+│   └── index.py                  # Vercel WSGI entry point
 ├── backend/
-│   ├── app.py                    # Flask application, API routes, SSE & static serving
-│   ├── auth.py                   # JWT auth, password hashing & approval workflows
-│   ├── database.py               # SQLite schema, migrations & baseline seeding
-│   ├── websocket_manager.py      # WebSocket broadcast helper
+│   ├── app.py                    # Flask app, API routes, SSE & static serving
+│   ├── auth.py                   # JWT auth, password hashing & approval logic
+│   ├── database.py               # SQLite schema & migrations
+│   ├── websocket_manager.py      # Real-time broadcast helper
 │   ├── community_care.db         # SQLite database
-│   ├── uploads/                  # Uploaded complaint photographs & attachments
-│   └── routes/
-│       └── auth_routes.py        # Auth & manager approval Flask Blueprint
+│   ├── uploads/                  # Uploaded complaint attachments
+│   └── routes/                   # Modular Flask Blueprints
 └── frontend/
-    ├── index.html                # Single-page React 18 / Tailwind / Babel entry
-    ├── css/
-    │   └── style.css             # Custom styling
-    ├── images/                   # SVGs and entrance photography
+    ├── index.html                # React 18 / Tailwind entry point
+    ├── css/style.css             # Custom styling
+    ├── images/                   # SVGs & entrance photography
     └── js/
-        ├── api.js                # API client & SSE real-time event subscriber
-        ├── app.jsx               # Main React router
-        ├── components/           # Navbar, Hero, Auth modals, Emergency Directory, etc.
+        ├── api.js                # API client & SSE subscriber
+        ├── app.jsx               # Main router
+        ├── components/           # Navbar, Hero, Auth modals, Directory, etc.
         └── pages/                # ResidentDashboard.jsx & ManagerDashboard.jsx
