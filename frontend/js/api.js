@@ -50,9 +50,6 @@ const API = {
 
   // Auth
   auth: {
-    async config() {
-      return API.request('/api/auth/config');
-    },
     async managerLogin(email, password) {
       const res = await API.request('/api/auth/manager/login', {
         method: 'POST',
@@ -73,12 +70,6 @@ const API = {
       return API.request('/api/auth/resident/request-access', {
         method: 'POST',
         body: JSON.stringify(userData)
-      });
-    },
-    async googleSignup(credential, extra = {}) {
-      return API.request('/api/auth/resident/google-signup', {
-        method: 'POST',
-        body: JSON.stringify({ id_token: credential, ...extra })
       });
     },
     async setResidentPassword(email, password) {

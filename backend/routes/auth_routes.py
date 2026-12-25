@@ -18,7 +18,6 @@ from auth import (
     authenticate_manager,
     authenticate_resident,
     request_resident_access,
-    verify_google_id_token,
     set_resident_password,
     list_pending_resident_requests,
     set_resident_approval_status,
@@ -31,13 +30,6 @@ def _extract_bearer_user():
     auth_header = request.headers.get("Authorization", "")
     token = auth_header.replace("Bearer ", "") if auth_header.startswith("Bearer ") else ""
     return get_user_from_token(token)
-
-
-@auth_bp.route("/config", methods=["GET"])
-def get_auth_config():
-    return jsonify({
-        "google_client_id": os.environ.get("GOOGLE_CLIENT_ID", "").strip(),
-    })
 
 
 @auth_bp.route("/manager/login", methods=["POST"])
@@ -56,25 +48,6 @@ def resident_request_access():
         email=data.get("email", ""),
         phone=data.get("phone", ""),
         auth_provider=data.get("auth_provider", "email"),
-    )
-    return jsonify(payload), status
-
-
-@auth_bp.route("/resident/google-signup", methods=["POST"])
-def resident_google_signup():
-    data = request.get_json(silent=True) or {}
-    id_token = data.get("id_token") or data.get("credential") or ""
-    profile, err_response = verify_google_id_token(id_token)
-    if err_response:
-        payload, status = err_response
-        return jsonify(payload), status
-
-    payload, status = request_resident_access(
-        name=profile["name"],
-        house_no=data.get("house_no", ""),
-        email=profile["email"],
-        phone=data.get("phone", ""),
-        auth_provider="google",
     )
     return jsonify(payload), status
 

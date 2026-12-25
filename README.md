@@ -13,7 +13,7 @@
 
 The system replaces manual registers and ad-hoc messaging with a structured, role-based workflow:
 - **Public Community Portal:** Architectural entrance hero section, community overview, service catalog, live database telemetry, 4-step resolution process, amenity booking, and 24/7 Bengaluru emergency directory.
-- **Resident Portal (Manager-Approved Access):** Resident access requests via Email or Google Sign-In, manager approval before first-time password setup, instant complaint lodging across 7 problem modules, photo/video evidence attachment, automatic unique ticket IDs (`SSL-2026-XXXX`), visual 7-stage resolution timeline, downloadable maintenance invoices & receipts with instant UPI payment, digital visitor gate passes, and 1–5 star service feedback.
+- **Resident Portal (Manager-Approved Access):** Resident access requests via email, manager approval before first-time password setup, instant complaint lodging across 7 problem modules, photo/video evidence attachment, automatic unique ticket IDs (`SSL-2026-XXXX`), visual 7-stage resolution timeline, downloadable maintenance invoices & receipts with instant UPI payment, digital visitor gate passes, and 1–5 star service feedback.
 - **Estate Manager Administrative Portal (Restricted Access):** Centralized complaint triage table, multi-parameter filtering, staff assignment with technician workload tracking, resident access request approvals, resident directory & account controls, society broadcast announcements, maintenance billing & expense ledger, and an immutable audit trail.
 
 ---
@@ -70,7 +70,7 @@ python test_suite.py
 
 ## 🏗️ Technology Stack
 
-- **Frontend:** React 18, Tailwind CSS, Plus Jakarta Sans & Inter, Chart.js, Google Identity Services.
+- **Frontend:** React 18, Tailwind CSS, Plus Jakarta Sans & Inter, Chart.js.
 - **Backend:** Python 3 with Flask, Flask-CORS, PyJWT, Werkzeug security hashing (`scrypt`), `python-dotenv`.
 - **Database:** SQLite relational database (`backend/community_care.db`) with Foreign Keys and schema migrations.
 - **Real-Time Push:** Server-Sent Events (SSE) at `/api/events`.

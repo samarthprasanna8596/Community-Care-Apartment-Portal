@@ -899,7 +899,7 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
                 <span className="text-4xl">✅</span>
                 <h4 className="font-bold text-base text-gray-700">No pending access requests</h4>
                 <p className="text-xs text-gray-500">
-                  When a new resident signs up via Email or Google, their request will appear here for approval.
+                  When a new resident requests access, their submission will appear here for approval.
                 </p>
               </div>
             ) : (

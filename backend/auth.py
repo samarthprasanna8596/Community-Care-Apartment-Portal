@@ -1,10 +1,6 @@
 import os
 import re
-import ssl
-import json
 import jwt
-import urllib.request
-import urllib.parse
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import get_db
@@ -162,12 +158,12 @@ def request_resident_access(
     phone: str,
     auth_provider: str = "email",
 ):
-    """Handle first-time resident signup/access request (Email or Google) with manager approval."""
+    """Handle first-time resident signup/access request with manager approval."""
     clean_email = (email or "").strip().lower()
     clean_name = (name or "").strip()
     clean_house = (house_no or "").strip()
     clean_phone = (phone or "").strip()
-    provider = "google" if (auth_provider or "").strip().lower() == "google" else "email"
+    provider = (auth_provider or "email").strip().lower() or "email"
 
     if not clean_email or "@" not in clean_email or "." not in clean_email.split("@")[-1]:
         return {"success": False, "error": "Please enter a valid email address."}, 400
@@ -271,53 +267,6 @@ def request_resident_access(
         }, 201
     finally:
         conn.close()
-
-
-def verify_google_id_token(id_token: str):
-    """Verify a Google Identity Services ID token server-side against GOOGLE_CLIENT_ID."""
-    google_client_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
-    if not google_client_id:
-        return None, (
-            {
-                "success": False,
-                "code": "GOOGLE_NOT_CONFIGURED",
-                "error": "Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID in .env to enable Google signup, or use the email request form.",
-            },
-            503,
-        )
-
-    token = (id_token or "").strip()
-    if not token:
-        return None, ({"success": False, "error": "Missing Google credential token."}, 400)
-
-    url = "https://oauth2.googleapis.com/tokeninfo?" + urllib.parse.urlencode({"id_token": token})
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "CommunityCare-GoogleAuth/1.0"})
-        with urllib.request.urlopen(req, context=ssl.create_default_context(), timeout=10) as resp:
-            info = json.loads(resp.read().decode("utf-8"))
-    except Exception as exc:
-        return None, ({"success": False, "error": f"Failed to verify Google credential: {str(exc)}"}, 401)
-
-    if info.get("aud") != google_client_id:
-        return None, ({"success": False, "error": "Google token audience mismatch."}, 401)
-    if info.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
-        return None, ({"success": False, "error": "Invalid Google token issuer."}, 401)
-    if str(info.get("email_verified", "")).lower() != "true":
-        return None, ({"success": False, "error": "Google account email is not verified."}, 401)
-
-    try:
-        exp_ts = int(info.get("exp", 0))
-    except (TypeError, ValueError):
-        exp_ts = 0
-    if exp_ts and datetime.now(timezone.utc).timestamp() >= exp_ts:
-        return None, ({"success": False, "error": "Google Sign-In token has expired. Please try again."}, 401)
-
-    email = (info.get("email") or "").strip().lower()
-    name = (info.get("name") or email.split("@")[0]).strip()
-    if not email:
-        return None, ({"success": False, "error": "Google profile did not include an email address."}, 400)
-
-    return {"name": name, "email": email}, None
 
 
 def set_resident_password(email: str, password: str):
