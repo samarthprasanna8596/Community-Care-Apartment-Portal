@@ -32,6 +32,16 @@ def _extract_bearer_user():
     return get_user_from_token(token)
 
 
+def _emit_sse(event_dict):
+    """Broadcast real-time SSE events when running inside Flask app without circular imports."""
+    try:
+        import app as _app_module
+        if hasattr(_app_module, "broadcast_event"):
+            _app_module.broadcast_event(event_dict)
+    except Exception:
+        pass
+
+
 @auth_bp.route("/manager/login", methods=["POST"])
 def manager_login():
     data = request.get_json(silent=True) or {}
@@ -44,11 +54,17 @@ def resident_request_access():
     data = request.get_json(silent=True) or {}
     payload, status = request_resident_access(
         name=data.get("name", ""),
-        house_no=data.get("house_no", ""),
+        house_no=data.get("house_no") or data.get("flat_number") or "",
         email=data.get("email", ""),
         phone=data.get("phone", ""),
         auth_provider=data.get("auth_provider", "email"),
     )
+    if status == 201 and payload.get("status") == "pending":
+        _emit_sse({
+            "type": "RESIDENT_REQUEST_CREATED",
+            "name": (data.get("name") or "").strip(),
+            "email": (data.get("email") or "").strip().lower(),
+        })
     return jsonify(payload), status
 
 
@@ -81,6 +97,8 @@ def manager_approve_resident(resident_id: int):
     if not user or user.get("role") != "manager":
         return jsonify({"error": "Manager access required"}), 403
     payload, status = set_resident_approval_status(resident_id, "approved", user.get("name", "Manager"))
+    if status == 200:
+        _emit_sse({"type": "RESIDENT_APPROVAL_UPDATED", "resident_id": resident_id, "approval_status": "approved"})
     return jsonify(payload), status
 
 
@@ -90,6 +108,8 @@ def manager_reject_resident(resident_id: int):
     if not user or user.get("role") != "manager":
         return jsonify({"error": "Manager access required"}), 403
     payload, status = set_resident_approval_status(resident_id, "rejected", user.get("name", "Manager"))
+    if status == 200:
+        _emit_sse({"type": "RESIDENT_APPROVAL_UPDATED", "resident_id": resident_id, "approval_status": "rejected"})
     return jsonify(payload), status
 
 

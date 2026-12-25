@@ -7,9 +7,12 @@ async def get_stats(request: Request):
     conn = get_db()
     cursor = conn.cursor()
 
-    # Total residents
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND is_active = 1")
+    # Total approved/active residents
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND COALESCE(approval_status, 'approved') = 'approved'")
     total_residents = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND approval_status = 'pending'")
+    pending_resident_requests = cursor.fetchone()[0]
 
     # Total complaints
     cursor.execute("SELECT COUNT(*) FROM complaints")
@@ -105,6 +108,7 @@ async def get_stats(request: Request):
 
     return JSONResponse({
         "total_residents": total_residents,
+        "pending_resident_requests": pending_resident_requests,
         "total_complaints": total_complaints,
         "pending_complaints": pending_complaints,
         "in_progress_complaints": in_progress_complaints,

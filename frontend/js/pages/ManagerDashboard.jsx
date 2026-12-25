@@ -93,15 +93,32 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
     "Administrative and Communication Issues"
   ];
 
+  const refreshResidentsAndStats = async () => {
+    const [stRes, resRes, reqRes] = await Promise.allSettled([
+      API.stats.get(),
+      API.residents.list(),
+      API.auth.getResidentRequests()
+    ]);
+    if (stRes.status === 'fulfilled' && stRes.value) {
+      setStats(stRes.value);
+    }
+    if (resRes.status === 'fulfilled' && resRes.value) {
+      setResidents(resRes.value.residents || []);
+    }
+    if (reqRes.status === 'fulfilled' && reqRes.value) {
+      setResidentRequests(reqRes.value.requests || []);
+    }
+  };
+
   const fetchAllAdminData = async () => {
     try {
       setLoading(true);
-      const [st, comp, stf, res, reqs, not, inv, exp, vis, aud, notif] = await Promise.all([
+      const [st, comp, stf, res, reqs, not, inv, exp, vis, aud, notif] = await Promise.allSettled([
         API.stats.get(),
         API.complaints.list(),
         API.staff.list(),
         API.residents.list(),
-        API.auth.getResidentRequests().catch(() => ({ requests: [] })),
+        API.auth.getResidentRequests(),
         API.notices.list(),
         API.maintenance.getInvoices(),
         API.maintenance.getExpenses(),
@@ -109,18 +126,21 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
         API.audit.list(),
         API.notifications.list()
       ]);
-      setStats(st);
-      setComplaints(comp.complaints || []);
-      setStaff(stf.staff || []);
-      setResidents(res.residents || []);
-      setResidentRequests(reqs.requests || []);
-      setNotices(not.notices || []);
-      setInvoices(inv.invoices || []);
-      setExpenses(exp.expenses || []);
-      setVisitors(vis.visitors || []);
-      setAuditLogs(aud.logs || []);
-      setNotifications(notif.notifications || []);
-      setUnreadNotifCount(notif.notifications?.filter(n => !n.is_read).length || 0);
+      if (st.status === 'fulfilled' && st.value) setStats(st.value);
+      if (comp.status === 'fulfilled' && comp.value) setComplaints(comp.value.complaints || []);
+      if (stf.status === 'fulfilled' && stf.value) setStaff(stf.value.staff || []);
+      if (res.status === 'fulfilled' && res.value) setResidents(res.value.residents || []);
+      if (reqs.status === 'fulfilled' && reqs.value) setResidentRequests(reqs.value.requests || []);
+      if (not.status === 'fulfilled' && not.value) setNotices(not.value.notices || []);
+      if (inv.status === 'fulfilled' && inv.value) setInvoices(inv.value.invoices || []);
+      if (exp.status === 'fulfilled' && exp.value) setExpenses(exp.value.expenses || []);
+      if (vis.status === 'fulfilled' && vis.value) setVisitors(vis.value.visitors || []);
+      if (aud.status === 'fulfilled' && aud.value) setAuditLogs(aud.value.logs || []);
+      if (notif.status === 'fulfilled' && notif.value) {
+        const list = notif.value.notifications || [];
+        setNotifications(list);
+        setUnreadNotifCount(list.filter(n => !n.is_read).length);
+      }
     } catch (err) {
       console.error("Manager fetch error:", err);
     } finally {
@@ -131,14 +151,20 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
   React.useEffect(() => {
     fetchAllAdminData();
 
-    // Subscribe to WebSocket updates for real-time events
+    // Subscribe to real-time SSE events
     const unsubscribe = API.subscribe((event) => {
       if (event.type === 'NEW_COMPLAINT') {
         playNotificationChime();
-        showToast(`🚨 NEW COMPLAINT: ${event.complaint.ticket_id} from ${event.complaint.resident_name} (${event.complaint.block} ${event.complaint.flat_number})`);
+        showToast(`🚨 NEW COMPLAINT: ${event.complaint.ticket_id} from ${event.complaint.resident_name} (${[event.complaint.block, event.complaint.flat_number].filter(Boolean).join(' ') || 'Unit'})`);
         fetchAllAdminData();
       } else if (event.type === 'COMPLAINT_STATUS_UPDATED') {
         fetchAllAdminData();
+      } else if (event.type === 'RESIDENT_REQUEST_CREATED') {
+        playNotificationChime();
+        showToast(`🔐 New Resident Access Request from ${event.name || event.email}`);
+        refreshResidentsAndStats();
+      } else if (event.type === 'RESIDENT_APPROVAL_UPDATED' || event.type === 'RESIDENT_STATUS_UPDATED') {
+        refreshResidentsAndStats();
       }
     });
 
@@ -339,7 +365,8 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
   const handleToggleResident = async (resId) => {
     try {
       await API.residents.toggleActive(resId);
-      fetchAllAdminData();
+      await refreshResidentsAndStats();
+      showToast('Resident account status updated.');
     } catch (err) {
       alert("Failed to update resident status: " + err.message);
     }
@@ -350,9 +377,8 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
     setProcessingReqId(resId);
     try {
       const res = await API.auth.approveResidentRequest(resId);
-      setResidentRequests(prev => prev.filter(r => r.id !== resId));
+      await refreshResidentsAndStats();
       showToast(res.message || 'Resident approved!');
-      fetchAllAdminData();
     } catch (err) {
       alert("Approval failed: " + err.message);
     } finally {
@@ -364,9 +390,8 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
     setProcessingReqId(resId);
     try {
       const res = await API.auth.rejectResidentRequest(resId);
-      setResidentRequests(prev => prev.filter(r => r.id !== resId));
+      await refreshResidentsAndStats();
       showToast(res.message || 'Resident request declined.');
-      fetchAllAdminData();
     } catch (err) {
       alert("Rejection failed: " + err.message);
     } finally {
@@ -528,7 +553,7 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
           <div className="p-3.5 rounded-2xl bg-white border border-[#E8DFD8] shadow-xs">
             <p className="text-[10px] font-bold text-gray-400 uppercase">Residents</p>
-            <p className="text-xl font-black text-[#2C1810] mt-0.5">{stats?.total_residents || 0}</p>
+            <p className="text-xl font-black text-[#2C1810] mt-0.5">{stats?.total_residents ?? residents.length}</p>
             <p className="text-[10px] text-gray-500">120 flats</p>
           </div>
           <div className="p-3.5 rounded-2xl bg-white border border-[#E8DFD8] shadow-xs">

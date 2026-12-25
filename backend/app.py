@@ -440,8 +440,11 @@ def get_stats():
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND is_active = 1 AND COALESCE(approval_status, 'approved') = 'approved'")
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND COALESCE(approval_status, 'approved') = 'approved'")
     total_residents = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND approval_status = 'pending'")
+    pending_resident_requests = cursor.fetchone()[0]
 
     cursor.execute("SELECT COUNT(*) FROM complaints")
     total_complaints = cursor.fetchone()[0]
@@ -514,6 +517,7 @@ def get_stats():
 
     return jsonify({
         "total_residents": total_residents,
+        "pending_resident_requests": pending_resident_requests,
         "total_complaints": total_complaints,
         "pending_complaints": pending_complaints,
         "in_progress_complaints": in_progress_complaints,
@@ -886,7 +890,7 @@ def get_residents():
     conn = get_db()
     cursor = conn.cursor()
 
-    query = "SELECT id, name, email, phone, role, block, flat_number, house_no, approval_status, auth_provider, is_verified, is_active, created_at FROM users WHERE role = 'resident' AND COALESCE(approval_status, 'approved') = 'approved'"
+    query = "SELECT id, name, email, phone, role, block, flat_number, house_no, approval_status, auth_provider, is_verified, is_active, created_at FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND COALESCE(approval_status, 'approved') = 'approved'"
     args = []
     if block:
         query += " AND block = ?"
@@ -926,6 +930,12 @@ def toggle_active(resident_id):
 
     conn.commit()
     conn.close()
+
+    broadcast_event({
+        "type": "RESIDENT_STATUS_UPDATED",
+        "resident_id": resident_id,
+        "is_active": new_state
+    })
 
     return jsonify({"success": True, "is_active": new_state})
 

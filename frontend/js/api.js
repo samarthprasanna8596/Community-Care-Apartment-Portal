@@ -25,7 +25,7 @@ const API = {
 
   async request(endpoint, options = {}) {
     const url = endpoint.startsWith('http') ? endpoint : `${this.getBaseUrl()}${endpoint}`;
-    const headers = options.headers || {};
+    const headers = { ...(options.headers || {}) };
 
     if (this.token && !headers['Authorization']) {
       headers['Authorization'] = `Bearer ${this.token}`;
@@ -36,10 +36,10 @@ const API = {
     }
 
     try {
-      const response = await fetch(url, { ...options, headers });
+      const response = await fetch(url, { cache: 'no-store', ...options, headers });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(data.error || `HTTP ${response.status}`);
+        throw new Error(data.error || data.message || `HTTP ${response.status}`);
       }
       return data;
     } catch (err) {

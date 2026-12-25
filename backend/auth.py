@@ -432,7 +432,7 @@ def set_resident_approval_status(resident_id: int, new_status: str, manager_name
             return {"success": False, "error": "Resident request not found."}, 404
 
         cursor.execute(
-            "UPDATE users SET approval_status = ?, is_active = ? WHERE id = ?",
+            "UPDATE users SET approval_status = ?, is_verified = 1, is_active = ? WHERE id = ?",
             (new_status, 1 if new_status == "approved" else 0, resident_id),
         )
         action_label = "APPROVE_RESIDENT" if new_status == "approved" else "REJECT_RESIDENT"

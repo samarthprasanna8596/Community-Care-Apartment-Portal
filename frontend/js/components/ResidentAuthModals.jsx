@@ -33,6 +33,10 @@ window.ResidentAuthModals = function({ isOpen, initialMode = 'login', onClose, o
     if (res?.status === 'pending') {
       setError('');
       setInfoMsg(res.message || 'Request sent! Please wait for manager approval before creating your password.');
+      setSignupName('');
+      setSignupHouseNo('');
+      setSignupEmail('');
+      setSignupPhone('');
       return;
     }
     if (res?.status === 'needs_password') {

@@ -376,12 +376,12 @@ def seed_data(conn):
     cursor.execute("SELECT COUNT(*) FROM staff")
     if cursor.fetchone()[0] == 0:
         staff_members = [
-            ("Manjunath K.", "Plumber", "+91 98450 12345", "Day (8 AM - 6 PM)", "On Duty", 4.9, 0, 0),
-            ("Srinivas Murthy", "Electrician", "+91 98451 23456", "Day (8 AM - 6 PM)", "On Duty", 4.8, 0, 0),
-            ("Anand Kumar", "Lift Maintenance Technician", "+91 98452 34567", "Rotational Shift", "On Duty", 4.9, 0, 0),
-            ("Lakshmi Devi", "Housekeeping Staff", "+91 98453 45678", "Morning (7 AM - 3 PM)", "On Duty", 4.7, 0, 0),
-            ("Gururaj Shetty", "Security Personnel", "+91 98454 56789", "Day Shift (6 AM - 6 PM)", "On Duty", 4.8, 0, 0),
-            ("Suresh B.", "General Maintenance Staff", "+91 98455 67890", "General (9 AM - 6 PM)", "On Duty", 4.6, 0, 0),
+            ("Manjunath K.", "Plumber", "+91 99804 81904", "Day (8 AM - 6 PM)", "On Duty", 4.9, 0, 0),
+            ("Srinivas Murthy", "Electrician", "+91 99458 83936", "Day (8 AM - 6 PM)", "On Duty", 4.8, 0, 0),
+            ("Anand Kumar", "Lift Maintenance Technician", "+91 99861 39918", "Rotational Shift", "On Duty", 4.9, 0, 0),
+            ("Lakshmi Devi", "Housekeeping Staff", "+91 90088 02231", "Morning (7 AM - 3 PM)", "On Duty", 4.7, 0, 0),
+            ("Gururaj Shetty", "Security Personnel", "+91 77954 64455", "Day Shift (6 AM - 6 PM)", "On Duty", 4.8, 0, 0),
+            ("Suresh B.", "General Maintenance Staff", "+91 89704 17781", "General (9 AM - 6 PM)", "On Duty", 4.6, 0, 0),
         ]
         cursor.executemany(
             '''
