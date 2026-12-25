@@ -240,6 +240,7 @@ def request_resident_access(
                 provider,
             ),
         )
+        new_id = cursor.lastrowid
 
         unit_label = clean_house or "Unit Pending"
         cursor.execute(
@@ -260,11 +261,17 @@ def request_resident_access(
             (clean_name, clean_email, f"House: {unit_label}, Provider: {provider}"),
         )
         conn.commit()
+        print(f"[Auth] Saved resident request: id={new_id}, email={clean_email}, approval_status=pending", flush=True)
         return {
             "success": True,
+            "id": new_id,
             "status": "pending",
             "message": "Request sent! Please wait for manager approval before creating your password.",
         }, 201
+    except Exception as exc:
+        conn.rollback()
+        print(f"[Auth ERROR] request_resident_access failed: {repr(exc)}", flush=True)
+        return {"success": False, "error": f"Failed to save access request: {str(exc)}"}, 500
     finally:
         conn.close()
 
@@ -406,7 +413,7 @@ def list_pending_resident_requests():
         SELECT id, name, house_no, flat_number, block, email, phone,
                auth_provider, approval_status, created_at
         FROM users
-        WHERE role = 'resident' AND approval_status = 'pending'
+        WHERE role = 'resident' AND LOWER(TRIM(COALESCE(approval_status, ''))) = 'pending'
         ORDER BY created_at DESC, id DESC
         """
     )
@@ -449,10 +456,16 @@ def set_resident_approval_status(resident_id: int, new_status: str, manager_name
             ),
         )
         conn.commit()
+        print(f"[Auth] Updated resident approval: id={resident_id}, email={resident['email']}, approval_status={new_status}", flush=True)
         return {
             "success": True,
+            "id": resident_id,
             "approval_status": new_status,
             "message": f"Resident {resident['name']} has been {new_status}.",
         }, 200
+    except Exception as exc:
+        conn.rollback()
+        print(f"[Auth ERROR] set_resident_approval_status failed: {repr(exc)}", flush=True)
+        return {"success": False, "error": f"Failed to update approval status: {str(exc)}"}, 500
     finally:
         conn.close()

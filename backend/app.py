@@ -20,7 +20,7 @@ from flask import Flask, request, jsonify, send_from_directory, Response
 from flask_cors import CORS
 from database import get_db, init_db
 from auth import get_user_from_token
-from routes.auth_routes import auth_bp
+from routes.auth_routes import auth_bp, set_event_broadcaster
 
 app = Flask(__name__, static_folder="../frontend", static_url_path="")
 CORS(app)
@@ -57,6 +57,9 @@ def broadcast_event(event_dict):
     for dq in dead_queues:
         if dq in event_subscribers:
             event_subscribers.remove(dq)
+
+
+set_event_broadcaster(broadcast_event)
 
 # ----------------- SSE Real-time Endpoint -----------------
 @app.route("/api/events")
@@ -440,10 +443,10 @@ def get_stats():
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND COALESCE(approval_status, 'approved') = 'approved'")
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND LOWER(TRIM(COALESCE(approval_status, 'approved'))) = 'approved'")
     total_residents = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND approval_status = 'pending'")
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND LOWER(TRIM(COALESCE(approval_status, ''))) = 'pending'")
     pending_resident_requests = cursor.fetchone()[0]
 
     cursor.execute("SELECT COUNT(*) FROM complaints")
@@ -890,7 +893,7 @@ def get_residents():
     conn = get_db()
     cursor = conn.cursor()
 
-    query = "SELECT id, name, email, phone, role, block, flat_number, house_no, approval_status, auth_provider, is_verified, is_active, created_at FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND COALESCE(approval_status, 'approved') = 'approved'"
+    query = "SELECT id, name, email, phone, role, block, flat_number, house_no, approval_status, auth_provider, is_verified, is_active, created_at FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND LOWER(TRIM(COALESCE(approval_status, 'approved'))) = 'approved'"
     args = []
     if block:
         query += " AND block = ?"

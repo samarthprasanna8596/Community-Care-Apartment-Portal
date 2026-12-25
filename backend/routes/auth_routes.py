@@ -32,12 +32,27 @@ def _extract_bearer_user():
     return get_user_from_token(token)
 
 
+_event_broadcaster = None
+
+
+def set_event_broadcaster(fn):
+    """Register the Flask SSE broadcast_event callback without circular imports."""
+    global _event_broadcaster
+    _event_broadcaster = fn
+
+
 def _emit_sse(event_dict):
-    """Broadcast real-time SSE events when running inside Flask app without circular imports."""
+    """Broadcast real-time SSE events when running inside Flask app."""
+    if _event_broadcaster is not None:
+        try:
+            _event_broadcaster(event_dict)
+            return
+        except Exception:
+            pass
     try:
-        import app as _app_module
-        if hasattr(_app_module, "broadcast_event"):
-            _app_module.broadcast_event(event_dict)
+        mod = sys.modules.get("app") or sys.modules.get("__main__")
+        if mod and hasattr(mod, "broadcast_event"):
+            mod.broadcast_event(event_dict)
     except Exception:
         pass
 

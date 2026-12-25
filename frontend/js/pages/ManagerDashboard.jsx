@@ -163,12 +163,20 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
         playNotificationChime();
         showToast(`🔐 New Resident Access Request from ${event.name || event.email}`);
         refreshResidentsAndStats();
-      } else if (event.type === 'RESIDENT_APPROVAL_UPDATED' || event.type === 'RESIDENT_STATUS_UPDATED') {
+      } else if (event.type === 'RESIDENT_APPROVAL_UPDATED' || event.type === 'RESIDENT_STATUS_UPDATED' || event.type === 'data_updated') {
         refreshResidentsAndStats();
       }
     });
 
-    return () => unsubscribe();
+    // Lightweight 10s fallback polling while Manager Dashboard is open
+    const pollInterval = setInterval(() => {
+      refreshResidentsAndStats();
+    }, 10000);
+
+    return () => {
+      unsubscribe();
+      clearInterval(pollInterval);
+    };
   }, []);
 
   const playNotificationChime = () => {
@@ -553,7 +561,7 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
           <div className="p-3.5 rounded-2xl bg-white border border-[#E8DFD8] shadow-xs">
             <p className="text-[10px] font-bold text-gray-400 uppercase">Residents</p>
-            <p className="text-xl font-black text-[#2C1810] mt-0.5">{stats?.total_residents ?? residents.length}</p>
+            <p className="text-xl font-black text-[#2C1810] mt-0.5">{residents.length}</p>
             <p className="text-[10px] text-gray-500">120 flats</p>
           </div>
           <div className="p-3.5 rounded-2xl bg-white border border-[#E8DFD8] shadow-xs">

@@ -8,10 +8,10 @@ async def get_stats(request: Request):
     cursor = conn.cursor()
 
     # Total approved/active residents
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND COALESCE(approval_status, 'approved') = 'approved'")
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND COALESCE(is_active, 1) = 1 AND LOWER(TRIM(COALESCE(approval_status, 'approved'))) = 'approved'")
     total_residents = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND approval_status = 'pending'")
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'resident' AND LOWER(TRIM(COALESCE(approval_status, ''))) = 'pending'")
     pending_resident_requests = cursor.fetchone()[0]
 
     # Total complaints

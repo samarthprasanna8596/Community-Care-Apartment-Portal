@@ -6,11 +6,11 @@ from werkzeug.security import generate_password_hash
 from datetime import datetime, timedelta
 
 _BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
-_BUNDLED_DB_PATH = os.path.join(_BACKEND_DIR, 'community_care.db')
-_VERCEL_TMP_DB_PATH = os.path.join(tempfile.gettempdir(), 'community_care.db')
-_IS_VERCEL_OR_READONLY = bool(os.environ.get('VERCEL')) or not os.access(_BACKEND_DIR, os.W_OK)
+_BUNDLED_DB_PATH = os.path.abspath(os.path.join(_BACKEND_DIR, "community_care.db"))
+_VERCEL_TMP_DB_PATH = os.path.join(tempfile.gettempdir(), "community_care.db")
+_IS_VERCEL = bool(os.environ.get("VERCEL"))
 
-DB_PATH = os.environ.get('DATABASE_PATH') or (_VERCEL_TMP_DB_PATH if _IS_VERCEL_OR_READONLY else _BUNDLED_DB_PATH)
+DB_PATH = os.environ.get("DATABASE_PATH") or (_VERCEL_TMP_DB_PATH if _IS_VERCEL else _BUNDLED_DB_PATH)
 
 
 def _ensure_db_file():
@@ -364,8 +364,18 @@ def init_db():
     # Ensure baseline manager account, staff roster, and flats exist (no demo residents or tickets)
     seed_data(conn)
 
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT COUNT(*) FROM users WHERE role = 'resident' AND LOWER(TRIM(COALESCE(approval_status, 'approved'))) = 'approved' AND COALESCE(is_active, 1) = 1"
+    )
+    approved_residents = cursor.fetchone()[0]
+    cursor.execute(
+        "SELECT COUNT(*) FROM users WHERE role = 'resident' AND LOWER(TRIM(COALESCE(approval_status, ''))) = 'pending'"
+    )
+    pending_requests = cursor.fetchone()[0]
+
     conn.close()
-    print("Database initialized and verified.")
+    print(f"Database initialized and verified: DB_PATH={DB_PATH} | residents={approved_residents} | pending={pending_requests}", flush=True)
 
 
 def seed_data(conn):
