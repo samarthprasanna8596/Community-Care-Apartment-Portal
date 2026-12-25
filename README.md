@@ -1,80 +1,77 @@
-# Community Care – Apartment Management Portal
+# SHIVAGANGA SILVERLINE – COMMUNITY CARE & APARTMENT MANAGEMENT SYSTEM
 
-**Shivaganga Silverline Apartments** · 3rd Cross Road, Opposite To KSIT College, Raghuvanahalli, Bengaluru, Karnataka – 560062  
-*"One Community. One Platform. Better Living."*
-
-A responsive, role-based residential apartment management and complaint resolution platform engineered for **Shivaganga Silverline Apartments** (120 residences across Blocks A, B, C, and D). It replaces manual registers and scattered messaging groups with a centralized digital workflow connecting residents, on-site maintenance staff, and estate management.
-
----
-
-## ✨ Features
-
-### Public Community Portal
-- Architectural hero showcase, community overview, and service catalog
-- Live database telemetry and 4-step issue resolution workflow
-- Amenity booking overview and 24/7 Bengaluru emergency directory
-
-### Resident Portal
-- Separate secure login (supports **Email/Password** and **Google Sign-Up** with manager approval)
-- First-time resident access request and password setup after manager approval
-- Complaint lodging across 7 maintenance modules with photo/video evidence uploads
-- Automatic unique ticket ID generation (`SSL-2026-XXXX`) and visual 7-stage resolution timeline
-- Maintenance invoices, downloadable receipts, and UPI payment tracking
-- Digital visitor gate passes and 1–5 star service feedback
-
-### Estate Manager Administrative Portal
-- Restricted administrator login
-- Centralized complaint triage table with multi-parameter filtering
-- Staff assignment with technician workload tracking and live dispatch notifications
-- Resident directory, account approval/rejection workflow, and access management
-- Society broadcast announcements, maintenance billing & expense ledger, and immutable audit trail
+**Apartment Name:** Shivaganga Silverline Apartments  
+**Location:** 3rd Cross Road, Opposite To KSIT College, Raghuvanahalli, Bengaluru, Karnataka – 560062  
+**Project Tagline:** *"One Community. One Platform. Better Living."*  
+**Campus Size:** 120 Premium Residences across 4 Blocks (Block A, Block B, Block C, Block D)  
 
 ---
 
-## 🛠️ The 7 Problem-Solving Modules
+## 🌟 Executive Overview
 
-1. **Plumbing & Water Supply** — Water leaks, concealed valve issues, overhead tank cleaning, low pressure, Cauvery vs. tanker coordination, and pump motor faults.
-2. **Electrical & Power Backup** — 125 kVA Cummins DG phase synchronizer faults, corridor/staircase lighting, BESCOM tripping, phase relays, and intercom lines.
-3. **Elevators & Common Infrastructure** — Schindler passenger lifts, optical door sensors, ARD alarms, civil tile cracks, exterior paint, and pool filtration.
-4. **Security & Parking** — Unauthorized parking, delivery/courier verification, digital visitor gate passes, boom barriers, and perimeter CCTV monitoring.
-5. **Housekeeping & Waste Hygiene** — Doorstep segregated waste collection (Wet, Dry, Sanitary), basement bins, lift lobby deep cleaning, and thermal fogging.
-6. **Noise, Pets & Community Etiquette** — Late-night noise, renovation drilling outside permitted hours (9 AM–6 PM), balcony water drips, and pet etiquette (with confidential reporting).
-7. **Administrative & Communication Management** — Transparent maintenance billing, water sub-meter breakdowns, AGM notices, expense balance sheets, and resident proposals.
+**Shivaganga Silverline Community Care** is a modern, responsive, production-ready residential apartment management and complaint resolution platform. Exclusively engineered for Shivaganga Silverline Apartments in Bengaluru, it directly bridges residents, licensed on-site maintenance trades, and estate management through a centralized digital command system.
 
----
-
-## 🏗️ Tech Stack
-
-- **Frontend:** React 18, Tailwind CSS, Plus Jakarta Sans & Inter, Chart.js, HTML5 Canvas Confetti
-- **Backend:** Python 3.14, Flask, Flask-CORS, PyJWT, Werkzeug security hashing
-- **Database:** SQLite relational database with foreign keys and indexed columns
-- **Real-Time Updates:** Server-Sent Events (SSE) & WebSocket telemetry with auto-reconnection
-- **File Storage:** Local upload handling for complaint photographs and receipts
+The system replaces manual registers and ad-hoc messaging with a structured, role-based workflow:
+- **Public Community Portal:** Architectural entrance hero section, community overview, service catalog, live database telemetry, 4-step resolution process, amenity booking, and 24/7 Bengaluru emergency directory.
+- **Resident Portal (Manager-Approved Access):** Resident access requests via Email or Google Sign-In, manager approval before first-time password setup, instant complaint lodging across 7 problem modules, photo/video evidence attachment, automatic unique ticket IDs (`SSL-2026-XXXX`), visual 7-stage resolution timeline, downloadable maintenance invoices & receipts with instant UPI payment, digital visitor gate passes, and 1–5 star service feedback.
+- **Estate Manager Administrative Portal (Restricted Access):** Centralized complaint triage table, multi-parameter filtering, staff assignment with technician workload tracking, resident access request approvals, resident directory & account controls, society broadcast announcements, maintenance billing & expense ledger, and an immutable audit trail.
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-Community-Care-Apartment-Portal/
+Somu_Project/
+├── start_server.py               # Local entry point (runs Flask on http://127.0.0.1:8000)
+├── test_suite.py                 # Integration test suite
+├── requirements.txt              # Python dependencies
+├── vercel.json                   # Vercel serverless & static routing config
+├── api/
+│   └── index.py                  # Vercel Python WSGI serverless entry point
 ├── backend/
-│   ├── app.py                  # Flask server entry point & static file serving
-│   ├── auth.py                 # JWT & password hashing helpers
-│   ├── database.py             # SQLite connection & schema migrations
-│   ├── websocket_manager.py    # Real-time SSE / WebSocket handling
-│   ├── routes/                 # Modular API route blueprints
-│   ├── community_care.db       # SQLite database (auto-initialized)
-│   └── uploads/                # Uploaded complaint images & receipts
-├── frontend/
-│   ├── index.html
-│   ├── css/
-│   ├── images/
-│   └── js/
-│       ├── api.js
-│       ├── app.jsx
-│       ├── components/
-│       └── pages/
-├── start_server.py             # Root server launcher
-├── test_suite.py               # End-to-end integration test suite
-├── .env.example                # Environment variable template
-└── README.md
+│   ├── app.py                    # Flask application, API routes, SSE & static serving
+│   ├── auth.py                   # JWT auth, password hashing & approval workflows
+│   ├── database.py               # SQLite schema, migrations & baseline seeding
+│   ├── websocket_manager.py      # WebSocket broadcast helper
+│   ├── community_care.db         # SQLite database
+│   ├── uploads/                  # Uploaded complaint photographs & attachments
+│   └── routes/
+│       └── auth_routes.py        # Auth & manager approval Flask Blueprint
+└── frontend/
+    ├── index.html                # Single-page React 18 / Tailwind / Babel entry
+    ├── css/
+    │   └── style.css             # Custom styling
+    ├── images/                   # SVGs and entrance photography
+    └── js/
+        ├── api.js                # API client & SSE real-time event subscriber
+        ├── app.jsx               # Main React router
+        ├── components/           # Navbar, Hero, Auth modals, Emergency Directory, etc.
+        └── pages/                # ResidentDashboard.jsx & ManagerDashboard.jsx
+```
+
+---
+
+## 🚀 How to Run Locally
+
+```powershell
+# From the project root:
+python start_server.py
+```
+
+The server initializes and verifies the SQLite database (`backend/community_care.db`), serves static assets from `frontend/`, handles uploads in `backend/uploads/`, and starts the multi-threaded Flask server at:
+👉 **`http://127.0.0.1:8000`**
+
+### Running the Integration Test Suite
+```powershell
+python test_suite.py
+```
+
+---
+
+## 🏗️ Technology Stack
+
+- **Frontend:** React 18, Tailwind CSS, Plus Jakarta Sans & Inter, Chart.js, Google Identity Services.
+- **Backend:** Python 3 with Flask, Flask-CORS, PyJWT, Werkzeug security hashing (`scrypt`), `python-dotenv`.
+- **Database:** SQLite relational database (`backend/community_care.db`) with Foreign Keys and schema migrations.
+- **Real-Time Push:** Server-Sent Events (SSE) at `/api/events`.
+- **Storage:** Uploaded complaint files stored in `backend/uploads/` and served at `/uploads/...`.

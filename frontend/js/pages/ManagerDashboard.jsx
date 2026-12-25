@@ -454,13 +454,19 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
                       <span className="text-[10px] text-gray-400">{notifications.length} alerts</span>
                     </div>
                     <div className="max-h-60 overflow-y-auto divide-y divide-gray-50">
-                      {notifications.map(n => (
-                        <div key={n.id} className="p-3 hover:bg-amber-50/50 text-xs">
-                          <p className="font-bold text-gray-900">{n.title}</p>
-                          <p className="text-gray-600 text-[11px] mt-0.5">{n.message}</p>
-                          <p className="text-[9px] text-gray-400 mt-1">{new Date(n.created_at).toLocaleTimeString()}</p>
+                      {notifications.length === 0 ? (
+                        <div className="p-4 text-center text-xs text-gray-400">
+                          No real-time alerts yet.
                         </div>
-                      ))}
+                      ) : (
+                        notifications.map(n => (
+                          <div key={n.id} className="p-3 hover:bg-amber-50/50 text-xs">
+                            <p className="font-bold text-gray-900">{n.title}</p>
+                            <p className="text-gray-600 text-[11px] mt-0.5">{n.message}</p>
+                            <p className="text-[9px] text-gray-400 mt-1">{new Date(n.created_at).toLocaleTimeString()}</p>
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
                 )}
@@ -652,8 +658,14 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
                         <td colSpan="8" className="py-12 px-4 text-center text-gray-400">
                           <div className="flex flex-col items-center justify-center space-y-2">
                             <span className="text-3xl">✅</span>
-                            <p className="text-sm font-semibold text-gray-600">No complaints registered</p>
-                            <p className="text-xs text-gray-400">All maintenance operations are currently clear.</p>
+                            <p className="text-sm font-semibold text-gray-600">
+                              {complaints.length === 0 ? 'No complaints logged yet.' : 'No complaints match the current filters.'}
+                            </p>
+                            <p className="text-xs text-gray-400">
+                              {complaints.length === 0
+                                ? 'New complaints submitted by approved residents will appear here in real time.'
+                                : 'Try clearing or adjusting your search filters.'}
+                            </p>
                           </div>
                         </td>
                       </tr>
@@ -668,7 +680,7 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
                           </td>
                           <td className="py-3.5 px-4">
                             <p className="font-bold text-gray-900">{c.resident_name}</p>
-                            <p className="text-[10px] text-gray-500 font-semibold">{c.block} • {c.flat_number}</p>
+                            <p className="text-[10px] text-gray-500 font-semibold">{[c.block, c.flat_number].filter(Boolean).join(' • ') || 'Unit'}</p>
                           </td>
                           <td className="py-3.5 px-4 max-w-xs">
                             <p className="text-[10px] text-gray-400 font-bold uppercase">{c.category}</p>
@@ -969,38 +981,54 @@ window.ManagerPortal = function({ user, onLogout, onBackToHome }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {residents.map(r => (
-                      <tr key={r.id} className="hover:bg-gray-50">
-                        <td className="py-3 px-4 font-bold text-gray-900">{r.name}</td>
-                        <td className="py-3 px-4 font-bold text-[#D4AF37]">{[r.block, r.house_no || r.flat_number].filter(Boolean).join(' • ') || '—'}</td>
-                        <td className="py-3 px-4 text-gray-600">{r.email}</td>
-                        <td className="py-3 px-4 text-gray-600">{r.phone}</td>
-                        <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                            Verified ✓
-                          </span>
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${r.is_active ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'}`}>
-                            {r.is_active ? 'Active' : 'Suspended'}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right space-x-2">
-                          <button
-                            onClick={() => viewResidentHistory(r)}
-                            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FAF2EC] text-[#2C1810] hover:bg-[#D4AF37] hover:text-white transition"
-                          >
-                            History
-                          </button>
-                          <button
-                            onClick={() => handleToggleResident(r.id)}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${r.is_active ? 'bg-red-50 text-red-700 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}
-                          >
-                            {r.is_active ? 'Deactivate' : 'Activate'}
-                          </button>
+                    {residents.length === 0 ? (
+                      <tr>
+                        <td colSpan="7" className="py-12 px-4 text-center text-gray-400">
+                          <div className="flex flex-col items-center justify-center space-y-2">
+                            <span className="text-3xl">👥</span>
+                            <p className="text-sm font-semibold text-gray-600">
+                              No approved residents yet.
+                            </p>
+                            <p className="text-xs text-gray-400 max-w-md mx-auto">
+                              New residents will appear here once they request access and you approve them.
+                            </p>
+                          </div>
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      residents.map(r => (
+                        <tr key={r.id} className="hover:bg-gray-50">
+                          <td className="py-3 px-4 font-bold text-gray-900">{r.name}</td>
+                          <td className="py-3 px-4 font-bold text-[#D4AF37]">{[r.block, r.house_no || r.flat_number].filter(Boolean).join(' • ') || '—'}</td>
+                          <td className="py-3 px-4 text-gray-600">{r.email}</td>
+                          <td className="py-3 px-4 text-gray-600">{r.phone}</td>
+                          <td className="py-3 px-4">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                              Verified ✓
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${r.is_active ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'}`}>
+                              {r.is_active ? 'Active' : 'Suspended'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right space-x-2">
+                            <button
+                              onClick={() => viewResidentHistory(r)}
+                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#FAF2EC] text-[#2C1810] hover:bg-[#D4AF37] hover:text-white transition"
+                            >
+                              History
+                            </button>
+                            <button
+                              onClick={() => handleToggleResident(r.id)}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${r.is_active ? 'bg-red-50 text-red-700 hover:bg-red-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}
+                            >
+                              {r.is_active ? 'Deactivate' : 'Activate'}
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

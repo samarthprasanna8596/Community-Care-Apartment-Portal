@@ -22,7 +22,7 @@ from database import get_db, init_db
 from auth import get_user_from_token
 from routes.auth_routes import auth_bp
 
-app = Flask(__name__, static_folder="../public", static_url_path="")
+app = Flask(__name__, static_folder="../frontend", static_url_path="")
 CORS(app)
 app.register_blueprint(auth_bp)
 
@@ -32,12 +32,13 @@ try:
 except Exception as startup_err:
     print(f"[Startup DB WARN] {repr(startup_err)}", flush=True)
 
-_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PUBLIC_DIR = os.path.join(_ROOT_DIR, "public")
-_BUNDLED_UPLOAD_DIR = os.path.join(_ROOT_DIR, "uploads")
+_BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+_ROOT_DIR = os.path.dirname(_BACKEND_DIR)
+FRONTEND_DIR = os.path.abspath(os.path.join(_BACKEND_DIR, "..", "frontend"))
+_BUNDLED_UPLOAD_DIR = os.path.join(_BACKEND_DIR, "uploads")
 UPLOAD_DIR = (
     os.path.join(tempfile.gettempdir(), "uploads")
-    if (os.environ.get("VERCEL") or not os.access(_ROOT_DIR, os.W_OK))
+    if (os.environ.get("VERCEL") or not os.access(_BACKEND_DIR, os.W_OK))
     else _BUNDLED_UPLOAD_DIR
 )
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -1161,13 +1162,13 @@ def get_notifications():
 
     return jsonify({"notifications": notifications})
 
-# ----------------- Public Static Files -----------------
+# ----------------- Frontend Static Files -----------------
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
-def serve_public(path):
-    if path != "" and os.path.exists(os.path.join(PUBLIC_DIR, path)):
-        return send_from_directory(PUBLIC_DIR, path)
-    return send_from_directory(PUBLIC_DIR, "index.html")
+def serve_frontend(path):
+    if path != "" and os.path.exists(os.path.join(FRONTEND_DIR, path)):
+        return send_from_directory(FRONTEND_DIR, path)
+    return send_from_directory(FRONTEND_DIR, "index.html")
 
 # Initialize database
 init_db()

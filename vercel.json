@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "frontend",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{backend/**,community_care.db}"
+      "includeFiles": "backend/**"
     }
   },
   "rewrites": [

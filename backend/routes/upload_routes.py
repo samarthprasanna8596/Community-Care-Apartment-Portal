@@ -1,9 +1,16 @@
 import os
 import uuid
+import tempfile
 from starlette.responses import JSONResponse
 from starlette.requests import Request
 
-UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "uploads")
+_BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UPLOAD_DIR = (
+    os.path.join(tempfile.gettempdir(), "uploads")
+    if (os.environ.get("VERCEL") or not os.access(_BACKEND_DIR, os.W_OK))
+    else os.path.join(_BACKEND_DIR, "uploads")
+)
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 async def upload_file(request: Request):
     try:

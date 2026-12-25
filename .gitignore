@@ -14,8 +14,12 @@ out/
 *.egg-info/
 .pytest_cache/
 __pycache__/
+backend/__pycache__/
+backend/routes/__pycache__/
+*.pyc
 *.py[cod]
 *$py.class
 
 # Database & Uploads (uncomment if not tracked)
-# *.db
+# backend/community_care.db
+# backend/uploads/

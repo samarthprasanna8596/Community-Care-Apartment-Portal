@@ -5,10 +5,10 @@ import tempfile
 from werkzeug.security import generate_password_hash
 from datetime import datetime, timedelta
 
-_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_BUNDLED_DB_PATH = os.path.join(_PROJECT_ROOT, 'community_care.db')
+_BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+_BUNDLED_DB_PATH = os.path.join(_BACKEND_DIR, 'community_care.db')
 _VERCEL_TMP_DB_PATH = os.path.join(tempfile.gettempdir(), 'community_care.db')
-_IS_VERCEL_OR_READONLY = bool(os.environ.get('VERCEL')) or not os.access(_PROJECT_ROOT, os.W_OK)
+_IS_VERCEL_OR_READONLY = bool(os.environ.get('VERCEL')) or not os.access(_BACKEND_DIR, os.W_OK)
 
 DB_PATH = os.environ.get('DATABASE_PATH') or (_VERCEL_TMP_DB_PATH if _IS_VERCEL_OR_READONLY else _BUNDLED_DB_PATH)
 
@@ -361,68 +361,70 @@ def init_db():
         print("Migrated manager account to Kiran (kiran96@gmail.com).")
     conn.commit()
 
-    # Check if seed data exists
-    cursor.execute("SELECT COUNT(*) FROM users")
-    count = cursor.fetchone()[0]
-    if count == 0:
-        seed_data(conn)
+    # Ensure baseline manager account, staff roster, and flats exist (no demo residents or tickets)
+    seed_data(conn)
 
     conn.close()
     print("Database initialized and verified.")
 
+
 def seed_data(conn):
+    """Ensure baseline Manager account, staff roster, and apartment flats exist without demo residents."""
     cursor = conn.cursor()
-    print("Initializing clean baseline configuration for Shivaganga Silverline...")
 
-    # 1. Staff Members (Clean state with 0 active/completed tasks)
-    staff_members = [
-        ("Manjunath K.", "Plumber", "+91 98450 12345", "Day (8 AM - 6 PM)", "On Duty", 4.9, 0, 0),
-        ("Srinivas Murthy", "Electrician", "+91 98451 23456", "Day (8 AM - 6 PM)", "On Duty", 4.8, 0, 0),
-        ("Anand Kumar", "Lift Maintenance Technician", "+91 98452 34567", "Rotational Shift", "On Duty", 4.9, 0, 0),
-        ("Lakshmi Devi", "Housekeeping Staff", "+91 98453 45678", "Morning (7 AM - 3 PM)", "On Duty", 4.7, 0, 0),
-        ("Gururaj Shetty", "Security Personnel", "+91 98454 56789", "Day Shift (6 AM - 6 PM)", "On Duty", 4.8, 0, 0),
-        ("Suresh B.", "General Maintenance Staff", "+91 98455 67890", "General (9 AM - 6 PM)", "On Duty", 4.6, 0, 0)
-    ]
-    cursor.executemany('''
-    INSERT INTO staff (name, trade, phone, shift, status, rating, active_tasks, completed_tasks)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    ''', staff_members)
+    # 1. Ensure Staff Members exist (clean state with 0 active/completed tasks)
+    cursor.execute("SELECT COUNT(*) FROM staff")
+    if cursor.fetchone()[0] == 0:
+        staff_members = [
+            ("Manjunath K.", "Plumber", "+91 98450 12345", "Day (8 AM - 6 PM)", "On Duty", 4.9, 0, 0),
+            ("Srinivas Murthy", "Electrician", "+91 98451 23456", "Day (8 AM - 6 PM)", "On Duty", 4.8, 0, 0),
+            ("Anand Kumar", "Lift Maintenance Technician", "+91 98452 34567", "Rotational Shift", "On Duty", 4.9, 0, 0),
+            ("Lakshmi Devi", "Housekeeping Staff", "+91 98453 45678", "Morning (7 AM - 3 PM)", "On Duty", 4.7, 0, 0),
+            ("Gururaj Shetty", "Security Personnel", "+91 98454 56789", "Day Shift (6 AM - 6 PM)", "On Duty", 4.8, 0, 0),
+            ("Suresh B.", "General Maintenance Staff", "+91 98455 67890", "General (9 AM - 6 PM)", "On Duty", 4.6, 0, 0),
+        ]
+        cursor.executemany(
+            '''
+            INSERT INTO staff (name, trade, phone, shift, status, rating, active_tasks, completed_tasks)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ''',
+            staff_members,
+        )
 
-    # 2. Authentication Accounts (1 Manager Kiran, 4 Resident demo accounts)
-    # Manager password: 1234
-    manager_pwd = generate_password_hash("1234")
-    # Resident password: resident123
-    resident_pwd = generate_password_hash("resident123")
+    # 2. Ensure Estate Manager account exists (never re-seed demo residents)
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'manager'")
+    if cursor.fetchone()[0] == 0:
+        manager_pwd = generate_password_hash("1234")
+        cursor.execute(
+            '''
+            INSERT INTO users (
+                name, email, phone, password_hash, role,
+                block, flat_number, house_no, approval_status, auth_provider,
+                is_verified, is_active
+            ) VALUES (?, ?, ?, ?, 'manager', NULL, NULL, NULL, 'approved', 'email', 1, 1)
+            ''',
+            ("Kiran", "kiran96@gmail.com", "+91 96328 81970", manager_pwd),
+        )
 
-    users = [
-        ("Kiran", "kiran96@gmail.com", "+91 96328 81970", manager_pwd, "manager", None, None, None, "approved", "email", 1, 1),
-        ("Ananya Sharma", "ananya.sharma@silverline.com", "+91 98860 11223", resident_pwd, "resident", "Block A", "A-204", "A-204", "approved", "email", 1, 1),
-        ("Vikram Rao", "vikram.rao@silverline.com", "+91 98860 22334", resident_pwd, "resident", "Block B", "B-402", "B-402", "approved", "email", 1, 1),
-        ("Priya Nair", "priya.nair@silverline.com", "+91 98860 33445", resident_pwd, "resident", "Block C", "C-101", "C-101", "approved", "email", 1, 1),
-        ("Karthik Sundaram", "karthik.s@silverline.com", "+91 98860 44556", resident_pwd, "resident", "Block D", "D-303", "D-303", "approved", "email", 1, 1)
-    ]
-    cursor.executemany('''
-    INSERT INTO users (name, email, phone, password_hash, role, block, flat_number, house_no, approval_status, auth_provider, is_verified, is_active)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ''', users)
+    # 3. Ensure Apartment Flats Configuration exists
+    cursor.execute("SELECT COUNT(*) FROM apartment_flats")
+    if cursor.fetchone()[0] == 0:
+        flats = []
+        blocks = ['Block A', 'Block B', 'Block C', 'Block D']
+        for b in blocks:
+            for floor in range(1, 5):
+                for num in range(1, 5):
+                    flat_no = f"{b[6]}-{floor}0{num}"
+                    flats.append((b, flat_no, floor, 3, f"Owner of {flat_no}", "+91 98000 00000", f"1{floor}0{num}"))
+        cursor.executemany(
+            '''
+            INSERT INTO apartment_flats (block, flat_number, floor, bedrooms, owner_name, contact_phone, intercom_number)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''',
+            flats,
+        )
 
-    # 3. Apartment Flats Configuration (120 units across 4 blocks)
-    flats = []
-    blocks = ['Block A', 'Block B', 'Block C', 'Block D']
-    for b in blocks:
-        for floor in range(1, 5):
-            for num in range(1, 5):
-                flat_no = f"{b[6]}-{floor}0{num}"
-                flats.append((b, flat_no, floor, 3, f"Owner of {flat_no}", "+91 98000 00000", f"1{floor}0{num}"))
-    cursor.executemany('''
-    INSERT INTO apartment_flats (block, flat_number, floor, bedrooms, owner_name, contact_phone, intercom_number)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-    ''', flats)
-
-    # Zero dummy operational records: Complaints, Notices, Invoices, Expenses,
-    # Feedback, Visitors, Facility Bookings, Audit Logs, and Notifications start completely blank.
     conn.commit()
-    print("Baseline master configuration initialized with zero operational dummy records.")
 
 if __name__ == '__main__':
     init_db()
